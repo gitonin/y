@@ -1,0 +1,335 @@
+/**
+ * L'invitation — le panneau du voyage de janvier 2027.
+ *
+ *   npm run test:invitation
+ *
+ * Ce panneau n'est pas une fonctionnalité de plus sur le site : c'est une
+ * fonctionnalité qui ne doit se voir que pour une poignée de gens, et rester
+ * invisible pour tous les autres. L'épreuve porte donc d'abord sur ce qui ne
+ * doit pas arriver.
+ *
+ *   1. le site de tout le monde — sans la marque dans l'adresse, rien ne
+ *      s'ouvre, rien n'apparaît dans la page, et le texte du panneau ne se lit
+ *      nulle part : il dort dans un `<template>`, que les moteurs ne lisent
+ *      pas ;
+ *   2. le lien du courriel — la marque ouvre le panneau, l'adresse est
+ *      nettoyée derrière, et le panneau ne se remontre pas au retour ;
+ *   3. avec un service d'enregistrement configuré — le champ remplace le
+ *      courriel pré-rempli, et l'adresse part vraiment.
+ */
+import { createServer } from 'node:http';
+import { execFileSync } from 'node:child_process';
+import { readFileSync, existsSync, statSync, rmSync } from 'node:fs';
+import { join, extname, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const PORT = 4413;
+const CODE = 'yunnan2027';
+const LANGUES = ['fr', 'en', 'zh'];
+
+let ok = 0;
+const echecs = [];
+const check = (nom, reel, attendu = true) => {
+  if (reel === attendu) {
+    ok++;
+    console.log(`  ok    ${nom}`);
+  } else {
+    echecs.push(nom);
+    console.log(`  ÉCHEC ${nom}\n        attendu : ${attendu}\n        obtenu  : ${reel}`);
+  }
+};
+const titre = (t) => console.log(`\n— ${t}`);
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+  '.avif': 'image/avif',
+};
+
+const lire = (dist, ...parties) => {
+  const p = join(RACINE, dist, ...parties, 'index.html');
+  if (!existsSync(p)) throw new Error(`page absente : ${p}`);
+  return readFileSync(p, 'utf8');
+};
+
+const textes = JSON.parse(readFileSync(join(RACINE, 'contenu', 'textes.json'), 'utf8')).site;
+const contient = (html, texte) =>
+  html.replace(/&#8217;|&rsquo;|&#39;/g, '’').includes(texte.replace(/'/g, '’'));
+
+/** Le corps de la page, le `<template>` retiré : ce que le visiteur et les
+    moteurs voient vraiment. */
+const horsModele = (html) => html.replace(/<template[\s\S]*?<\/template>/g, '');
+
+let serveur;
+let dossierServi = 'dist';
+
+try {
+  /* ============ 1. Le site de tout le monde ============ */
+  titre('Sans la marque, le site est exactement celui d’avant');
+
+  if (!existsSync(join(RACINE, 'dist'))) {
+    console.error('dist/ est absent — lancez `npm run build` d’abord.');
+    process.exit(1);
+  }
+
+  for (const lang of LANGUES) {
+    const page = lire('dist', lang);
+    const i = textes[lang].invitation;
+    check(`${lang} — le panneau dort dans un template`, /<template[^>]*data-invitation/.test(page));
+    check(
+      `${lang} — son titre ne se lit pas dans la page`,
+      contient(horsModele(page), i.titre),
+      false
+    );
+    check(
+      `${lang} — ni son appel à s’inscrire`,
+      contient(horsModele(page), i.texte),
+      false
+    );
+    check(`${lang} — aucun panneau n’est posé dans le corps`, /<div[^>]*class="invit"/.test(page), false);
+  }
+
+  /* Le panneau est sur toutes les pages : le lien du courriel peut mener où
+     il veut, et un prospect qui arrive sur une fiche café doit le voir aussi. */
+  check(
+    'il est aussi sur les autres pages',
+    /<template[^>]*data-invitation/.test(lire('dist', 'fr', 'origine'))
+  );
+
+  /* ============ 2. Le lien du courriel ============ */
+  let chromium;
+  try {
+    ({ chromium } = await import('playwright'));
+  } catch {
+    console.log('\n(playwright absent : les essais au navigateur sont sautés)');
+  }
+
+  if (chromium) {
+    const recues = [];
+    serveur = createServer((req, res) => {
+      if (req.url.startsWith('/stub-invitation')) {
+        let corps = '';
+        req.on('data', (c) => (corps += c));
+        req.on('end', () => {
+          try {
+            recues.push(JSON.parse(corps));
+          } catch {
+            recues.push(corps);
+          }
+          res.writeHead(200, { 'content-type': 'application/json' });
+          res.end('{"ok":true}');
+        });
+        return;
+      }
+      let p = join(RACINE, dossierServi, decodeURIComponent(req.url.split('?')[0]));
+      if (existsSync(p) && statSync(p).isDirectory()) p = join(p, 'index.html');
+      if (!existsSync(p)) {
+        res.writeHead(404);
+        return res.end('404');
+      }
+      res.writeHead(200, { 'content-type': TYPES[extname(p)] ?? 'application/octet-stream' });
+      res.end(readFileSync(p));
+    });
+    await new Promise((r) => serveur.listen(PORT, r));
+
+    const nav = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+    const base = `http://localhost:${PORT}`;
+    const ouvrir = async (ctx, chemin) => {
+      const page = await ctx.newPage();
+      const bruit = [];
+      page.on('pageerror', (e) => bruit.push('' + e));
+      page.on('console', (m) => {
+        if (m.type() === 'error') bruit.push(m.text());
+      });
+      await page.goto(base + chemin, { waitUntil: 'networkidle' });
+      return { page, bruit };
+    };
+    const visible = (page) => page.evaluate(() => !!document.querySelector('.invit'));
+
+    titre('Un visiteur ordinaire ne voit rien');
+    {
+      const ctx = await nav.newContext();
+      const { page, bruit } = await ouvrir(ctx, '/fr/');
+      await page.waitForTimeout(400);
+      check('aucun panneau ne s’ouvre', await visible(page));
+      check(
+        'le corps n’est pas verrouillé',
+        await page.evaluate(() => document.body.classList.contains('is-locked')),
+        false
+      );
+      check('rien n’est gardé sur l’appareil', await page.evaluate(() => window.localStorage.length), 0);
+      check(`aucune erreur (${bruit.length})`, bruit.length, 0);
+      await ctx.close();
+    }
+
+    titre('Le lien du courriel ouvre le panneau');
+    {
+      const ctx = await nav.newContext();
+      const { page, bruit } = await ouvrir(ctx, `/fr/?invitation=${CODE}`);
+      await page.waitForSelector('.invit.is-open', { timeout: 5000 });
+      check('le panneau est là', await visible(page));
+      check(
+        'il porte le titre du voyage',
+        await page.evaluate(() => document.querySelector('.invit__titre').textContent.trim()),
+        textes.fr.invitation.titre
+      );
+      check(
+        'les trois étapes sont dites',
+        await page.evaluate(() => document.querySelectorAll('.invit__etapes li').length),
+        3
+      );
+      check(
+        'le corps est verrouillé derrière',
+        await page.evaluate(() => document.body.classList.contains('is-locked'))
+      );
+      /* L'adresse est nettoyée : le prospect qui recopie le lien partage une
+         adresse présentable, et un rechargement ne rouvre pas le panneau. */
+      check(
+        'la marque a quitté l’adresse',
+        await page.evaluate(() => window.location.search),
+        ''
+      );
+      check(
+        'le passage est noté sur l’appareil',
+        await page.evaluate(() => window.localStorage.getItem('yunma.invitation.yunnan2027')),
+        '1'
+      );
+      /* Tant que le service n'est pas configuré, c'est un courriel pré-rempli
+         — un formulaire qui avale les adresses sans les garder serait pire
+         que pas de formulaire du tout. */
+      const lien = await page.evaluate(() => {
+        const a = document.querySelector('.invit__envoi');
+        return a ? a.getAttribute('href') : null;
+      });
+      check(
+        'le bouton ouvre un courriel pré-rempli',
+        !!lien && lien.startsWith('mailto:') && lien.includes('subject=')
+      );
+      check('et aucun champ ne demande d’adresse', await page.evaluate(() => !!document.querySelector('.invit__champ')), false);
+      check(`aucune erreur (${bruit.length})`, bruit.length, 0);
+
+      titre('On en sort, et il ne revient pas');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(700);
+      check('échap le referme', await visible(page), false);
+      check(
+        'le corps est rendu',
+        await page.evaluate(() => document.body.classList.contains('is-locked')),
+        false
+      );
+
+      await page.goto(`${base}/fr/?invitation=${CODE}`, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(500);
+      check('revenir par le même lien ne le remontre pas', await visible(page), false);
+
+      /* « rejouer » existe pour l'essai : sans lui, on ne peut voir le panneau
+         qu'une fois par appareil, ce qui rend toute vérification impossible. */
+      await page.goto(`${base}/fr/?invitation=${CODE}&rejouer=1`, { waitUntil: 'networkidle' });
+      await page.waitForSelector('.invit.is-open', { timeout: 5000 });
+      check('« rejouer » le remontre pour l’essai', await visible(page));
+      check(
+        'et l’adresse est nettoyée là aussi',
+        await page.evaluate(() => window.location.search),
+        ''
+      );
+
+      const bouton = await page.evaluate(() => {
+        const b = [...document.querySelectorAll('.invit__passe')].find((x) => x.offsetParent !== null);
+        if (b) b.click();
+        return !!b;
+      });
+      check('« entrer sur le site » le referme', bouton);
+      await page.waitForTimeout(700);
+      check('et le site est là derrière', await visible(page), false);
+      await ctx.close();
+    }
+
+    titre('Le panneau parle les trois langues');
+    for (const lang of LANGUES) {
+      const ctx = await nav.newContext();
+      const { page } = await ouvrir(ctx, `/${lang}/?invitation=${CODE}`);
+      await page.waitForSelector('.invit.is-open', { timeout: 5000 });
+      check(
+        `${lang} — le titre est dans la langue de la page`,
+        await page.evaluate(() => document.querySelector('.invit__titre').textContent.trim()),
+        textes[lang].invitation.titre
+      );
+      await ctx.close();
+    }
+
+    /* ============ 3. Avec un service d'enregistrement ============ */
+    titre('Le jour où le service existe, le champ remplace le courriel');
+    rmSync(join(RACINE, 'dist-invitation'), { recursive: true, force: true });
+    execFileSync('npx', ['astro', 'build', '--outDir', 'dist-invitation'], {
+      cwd: RACINE,
+      stdio: 'pipe',
+      env: {
+        ...process.env,
+        PUBLIC_INVITATION_URL: `${base}/stub-invitation`,
+      },
+    });
+    dossierServi = 'dist-invitation';
+
+    {
+      const ctx = await nav.newContext();
+      const { page, bruit } = await ouvrir(ctx, `/fr/?invitation=${CODE}`);
+      await page.waitForSelector('.invit.is-open', { timeout: 5000 });
+      check('un champ demande l’adresse', await page.evaluate(() => !!document.querySelector('.invit__champ')));
+      check(
+        'et plus aucun courriel pré-rempli',
+        await page.evaluate(() => {
+          const a = document.querySelector('.invit__envoi');
+          return !!a && a.tagName === 'A';
+        }),
+        false
+      );
+
+      await page.fill('.invit__champ', 'prospect@exemple.fr');
+      await page.click('.invit__envoi');
+      await page.waitForFunction(
+        () => {
+          const m = document.querySelector('[data-invit-vue="merci"]');
+          return m && !m.hidden;
+        },
+        null,
+        { timeout: 8000 }
+      );
+      check('l’adresse est partie au service', recues.length > 0);
+      check(
+        'elle est partie entière, avec la langue et le code',
+        recues.length > 0 &&
+          recues[0].email === 'prospect@exemple.fr' &&
+          recues[0].langue === 'fr' &&
+          recues[0].invitation === CODE
+      );
+      check(
+        'et le panneau remercie',
+        await page.evaluate(() =>
+          document.querySelector('[data-invit-vue="merci"] .invit__titre').textContent.trim()
+        ),
+        textes.fr.invitation.confirmeTitre
+      );
+      check(`aucune erreur (${bruit.length})`, bruit.length, 0);
+      await ctx.close();
+    }
+
+    await nav.close();
+  }
+} finally {
+  if (serveur) serveur.close();
+  rmSync(join(RACINE, 'dist-invitation'), { recursive: true, force: true });
+}
+
+console.log(`\n${ok} vérifications passées, ${echecs.length} en échec`);
+if (echecs.length) {
+  echecs.forEach((e) => console.log(`  - ${e}`));
+  process.exit(1);
+}

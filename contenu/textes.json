@@ -512,6 +512,38 @@
         "fermes": "Nos trois fermes",
         "survoler": "Survoler",
         "arreter": "Arrêter le survol"
+      },
+      "invitation": {
+        "sur": "Janvier 2027",
+        "titre": "On repart au Yunnan.",
+        "etapes": [
+          {
+            "alt": "1 100 m",
+            "texte": "Rencontrer les producteurs"
+          },
+          {
+            "alt": "1 500 m",
+            "texte": "Choisir les variétés"
+          },
+          {
+            "alt": "1 900 m",
+            "texte": "Rapporter la récolte"
+          }
+        ],
+        "texte": "Inscrivez-vous pour goûter les premiers lots à notre retour.",
+        "champLabel": "Votre adresse électronique",
+        "placeholder": "votre adresse",
+        "cta": "Être de la dégustation",
+        "note": "Un message par étape du voyage. Rien d’autre, et une désinscription en un clic.",
+        "sujet": "Je veux suivre le voyage au Yunnan",
+        "insta": "En attendant, suivez le périple",
+        "entrer": "Entrer sur le site",
+        "fermer": "Fermer",
+        "confirmeSur": "C’est noté",
+        "confirmeTitre": "On vous écrit du Yunnan.",
+        "confirmeTexte": "Vous recevrez les étapes du voyage, puis l’invitation à la dégustation des premiers lots, à notre retour.",
+        "confirmeInsta": "Suivre le périple",
+        "erreur": "L’enregistrement n’a pas abouti. Réessayez dans un instant, ou écrivez-nous."
       }
     },
     "en": {
@@ -1026,6 +1058,38 @@
         "fermes": "Our three farms",
         "survoler": "Fly over",
         "arreter": "Stop the flight"
+      },
+      "invitation": {
+        "sur": "January 2027",
+        "titre": "We’re going back to Yunnan.",
+        "etapes": [
+          {
+            "alt": "1,100 m",
+            "texte": "Meet the growers"
+          },
+          {
+            "alt": "1,500 m",
+            "texte": "Choose the varieties"
+          },
+          {
+            "alt": "1,900 m",
+            "texte": "Bring back the harvest"
+          }
+        ],
+        "texte": "Join the list and taste the first lots when we return.",
+        "champLabel": "Your email address",
+        "placeholder": "your address",
+        "cta": "Join the tasting",
+        "note": "One message for each leg of the journey. Nothing else, and one click to leave.",
+        "sujet": "I’d like to follow the journey to Yunnan",
+        "insta": "In the meantime, follow the journey",
+        "entrer": "Enter the site",
+        "fermer": "Close",
+        "confirmeSur": "You’re on the list",
+        "confirmeTitre": "We’ll write to you from Yunnan.",
+        "confirmeTexte": "You’ll get each leg of the journey, then the invitation to taste the first lots once we’re back.",
+        "confirmeInsta": "Follow the journey",
+        "erreur": "That didn’t go through. Try again in a moment, or write to us."
       }
     },
     "zh": {
@@ -1540,6 +1604,38 @@
         "fermes": "我们的三座庄园",
         "survoler": "低空飞越",
         "arreter": "停止飞越"
+      },
+      "invitation": {
+        "sur": "2027 年 1 月",
+        "titre": "我们再赴云南。",
+        "etapes": [
+          {
+            "alt": "1100 米",
+            "texte": "拜访咖啡农"
+          },
+          {
+            "alt": "1500 米",
+            "texte": "挑选品种"
+          },
+          {
+            "alt": "1900 米",
+            "texte": "带回当季的收成"
+          }
+        ],
+        "texte": "留下邮箱，归来时第一批豆子请您先尝。",
+        "champLabel": "您的电子邮箱",
+        "placeholder": "您的邮箱",
+        "cta": "参加品鉴",
+        "note": "旅程每到一站，来信一封。仅此而已，随时可退订。",
+        "sujet": "我想跟随云南之行",
+        "insta": "在此之前，关注我们的旅程",
+        "entrer": "进入网站",
+        "fermer": "关闭",
+        "confirmeSur": "已记下",
+        "confirmeTitre": "我们会从云南写信给您。",
+        "confirmeTexte": "您将收到旅程的每一站，归来后还有第一批豆子的品鉴邀请。",
+        "confirmeInsta": "关注旅程",
+        "erreur": "提交未成功。请稍后重试，或直接写信给我们。"
       }
     }
   },

@@ -1,0 +1,625 @@
+---
+/**
+ * L'invitation — le panneau du voyage de janvier 2027.
+ *
+ * Il ne s'ouvre que pour les visiteurs venus du courriel d'invitation, que
+ * l'adresse reconnaît à sa marque : yunma.fr/?invitation=yunnan2027. Pour tous
+ * les autres, le site est exactement celui d'aujourd'hui.
+ *
+ * Le dessin dort dans un `<template>`, et c'est voulu : le contenu d'un
+ * `<template>` n'est pas dans la page. Un visiteur ordinaire ne le voit pas,
+ * aucune feuille de style ne s'y applique, et les moteurs n'y lisent rien —
+ * le texte du panneau ne vient donc pas brouiller celui de l'accueil. Le
+ * script ne le recopie dans la page que si la marque est là.
+ *
+ * Le champ de saisie suit la règle de la liste d'attente : tant que le service
+ * d'enregistrement n'est pas renseigné, le panneau propose un courriel
+ * pré-rempli plutôt qu'un formulaire qui avalerait les adresses sans les
+ * garder nulle part. Voir INVITATION dans `src/consts.ts`.
+ */
+import { INVITATION, SITE } from '../consts';
+import type { Lang } from '../i18n/utils';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const i = t.invitation;
+
+const enLigne = !!INVITATION.url;
+const lienMail = `mailto:${SITE.email}?subject=${encodeURIComponent(i.sujet)}`;
+---
+
+<template
+  data-invitation
+  data-code={INVITATION.code}
+  data-url={INVITATION.url}
+  data-opaque={INVITATION.opaque ? '1' : ''}
+  data-langue={lang}
+>
+  <div class="invit" role="dialog" aria-modal="true" aria-labelledby="invit-titre" data-invit>
+    <canvas class="invit__relief" aria-hidden="true" data-invit-relief></canvas>
+
+    <div class="invit__barre">
+      <p class="invit__marque">{t.common.brand}</p>
+      <button class="invit__fermer" type="button" aria-label={i.fermer} data-invit-fermer>
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+
+    <div class="invit__corps">
+      <div data-invit-vue="demande">
+        <p class="label invit__sur">{i.sur}</p>
+        <h2 class="invit__titre" id="invit-titre">{i.titre}</h2>
+
+        <ul class="invit__etapes">
+          {
+            i.etapes.map((e) => (
+              <li>
+                <span class="invit__alt">{e.alt}</span>
+                <span>{e.texte}</span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <p class="invit__texte">{i.texte}</p>
+
+        {
+          enLigne ? (
+            <form class="invit__form" data-invit-form>
+              <label class="visually-hidden" for="invit-mail">
+                {i.champLabel}
+              </label>
+              <input
+                class="invit__champ"
+                id="invit-mail"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+                placeholder={i.placeholder}
+              />
+              <button class="btn invit__envoi" type="submit">
+                {i.cta}
+              </button>
+            </form>
+          ) : (
+            <p class="invit__form">
+              <a class="btn invit__envoi" href={lienMail}>
+                {i.cta}
+              </a>
+            </p>
+          )
+        }
+
+        <p class="invit__note" data-invit-reponse>{i.note}</p>
+
+        <div class="invit__pied">
+          <a class="invit__insta" href={SITE.social.instagram} target="_blank" rel="noopener">
+            <span>{i.insta}</span> <span aria-hidden="true">→</span>
+          </a>
+          <button class="invit__passe" type="button" data-invit-fermer>{i.entrer}</button>
+        </div>
+      </div>
+
+      <div data-invit-vue="merci" hidden>
+        <p class="invit__coche" aria-hidden="true">✓</p>
+        <p class="label invit__sur">{i.confirmeSur}</p>
+        <h2 class="invit__titre">{i.confirmeTitre}</h2>
+        <p class="invit__texte">{i.confirmeTexte}</p>
+        <div class="invit__pied">
+          <a class="invit__insta" href={SITE.social.instagram} target="_blank" rel="noopener">
+            <span>{i.confirmeInsta}</span> <span aria-hidden="true">→</span>
+          </a>
+          <button class="invit__passe" type="button" data-invit-fermer>{i.entrer}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+{/* Les textes des deux réponses voyagent par des attributs : le script les
+    pose sans avoir à connaître la langue de la page. */}
+<span hidden data-invit-messages data-ok={i.confirmeSur} data-ko={i.erreur}></span>
+
+<style is:global>
+  /* Le panneau est recopié dans le corps de la page, hors de ce composant :
+     ses règles sont donc globales, et toutes portées par « .invit ». */
+  .invit {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    background: var(--ink);
+    color: var(--paper);
+    overflow: hidden auto;
+    isolation: isolate;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  .invit.is-open {
+    opacity: 1;
+  }
+
+  .invit__relief {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.5;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* La lueur de rouille au-dessus du relief : elle donne le point du jour sur
+     la montagne, et détache le titre du dessin. */
+  .invit::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(120% 80% at 50% 0%, rgba(185, 95, 44, 0.26), transparent 62%);
+  }
+
+  .invit__barre,
+  .invit__corps {
+    position: relative;
+    z-index: 2;
+  }
+
+  .invit__barre {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(14px, 2.4vw, 26px) clamp(16px, 3vw, 32px) 0;
+    flex: 0 0 auto;
+  }
+
+  .invit__marque {
+    margin: 0;
+    font-weight: var(--w-semi);
+    letter-spacing: 0.2em;
+    font-size: 11px;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  .invit__fermer {
+    appearance: none;
+    background: none;
+    border: 0;
+    color: inherit;
+    opacity: 0.55;
+    font-size: 22px;
+    line-height: 1;
+    padding: 8px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: opacity 0.2s;
+  }
+
+  .invit__fermer:hover,
+  .invit__fermer:focus-visible {
+    opacity: 1;
+  }
+
+  .invit__corps {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(18px, 3vw, 40px) max(16px, env(safe-area-inset-left, 0px))
+      clamp(22px, 4vw, 48px) max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  @media (min-width: 46rem) {
+    .invit__corps {
+      padding-left: clamp(32px, 6vw, 96px);
+      padding-right: clamp(32px, 6vw, 96px);
+    }
+  }
+
+  .invit__corps > div {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(14px, 1.6vw, 20px);
+    width: 100%;
+    max-width: 62rem;
+    margin: 0 auto;
+  }
+
+  .invit__sur {
+    margin: 0;
+    color: var(--accent-clair);
+  }
+
+  .invit__titre {
+    margin: 0;
+    font-family: var(--font-titre);
+    font-weight: var(--w-semi);
+    letter-spacing: -0.025em;
+    line-height: 1.02;
+    font-size: clamp(2rem, 1.3rem + 3.4vw, 4rem);
+    text-wrap: balance;
+    max-width: 14ch;
+  }
+
+  .invit__etapes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: 30rem;
+  }
+
+  .invit__etapes li {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    padding: 10px 0;
+    font-size: clamp(0.9rem, 0.84rem + 0.3vw, 1.05rem);
+    border-top: 1px solid rgba(239, 235, 226, 0.17);
+  }
+
+  .invit__etapes li:last-child {
+    border-bottom: 1px solid rgba(239, 235, 226, 0.17);
+  }
+
+  .invit__alt {
+    flex: 0 0 auto;
+    min-width: 5.6em;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--accent-clair);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .invit__texte {
+    margin: 0;
+    max-width: 36ch;
+    font-size: clamp(0.92rem, 0.86rem + 0.35vw, 1.1rem);
+    line-height: 1.45;
+    color: rgba(239, 235, 226, 0.9);
+  }
+
+  .invit__form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    max-width: 34rem;
+  }
+
+  @media (min-width: 34rem) {
+    .invit__form {
+      flex-direction: row;
+    }
+  }
+
+  .invit__champ {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--ink);
+    background: var(--white);
+    border: 1px solid rgba(33, 33, 33, 0.2);
+    border-radius: 3px;
+    padding: 12px 13px;
+  }
+
+  .invit__champ::placeholder {
+    color: #8a8278;
+  }
+
+  .invit__envoi {
+    white-space: nowrap;
+  }
+
+  .invit__note {
+    margin: 0;
+    font-size: 0.72rem;
+    color: rgba(239, 235, 226, 0.6);
+  }
+
+  .invit__note[data-erreur] {
+    color: var(--accent-clair);
+  }
+
+  .invit__coche {
+    margin: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent-clair);
+    display: grid;
+    place-items: center;
+    color: var(--accent-clair);
+    font-size: 1rem;
+  }
+
+  .invit__pied {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 4px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(239, 235, 226, 0.14);
+    max-width: 46rem;
+  }
+
+  @media (min-width: 34rem) {
+    .invit__pied {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .invit__insta {
+    color: inherit;
+    text-decoration: none;
+    font-size: 0.85rem;
+  }
+
+  .invit__insta span:first-child {
+    border-bottom: 1px solid rgba(239, 235, 226, 0.4);
+    padding-bottom: 1px;
+  }
+
+  .invit__insta:hover span:first-child,
+  .invit__insta:focus-visible span:first-child {
+    border-bottom-color: var(--accent-clair);
+  }
+
+  .invit__passe {
+    background: none;
+    border: 0;
+    color: rgba(239, 235, 226, 0.55);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    padding: 0;
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .invit__passe:hover,
+  .invit__passe:focus-visible {
+    color: var(--paper);
+  }
+
+  .invit :focus-visible {
+    outline: 2px solid var(--accent-clair);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .invit {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  /**
+   * Ouvrir l'invitation, et seulement pour qui vient du courriel.
+   *
+   * Trois règles, dans cet ordre :
+   *   1. l'adresse porte la marque, sinon on ne fait rien du tout ;
+   *   2. le panneau n'a pas déjà été vu sur cet appareil — sauf « &rejouer=1 »,
+   *      qui existe pour que l'on puisse l'essayer autant qu'on veut ;
+   *   3. une fois montré, la marque disparaît de l'adresse : le prospect qui
+   *      recopie le lien partage une adresse propre.
+   */
+  const MEMOIRE = 'yunma.invitation.';
+
+  const lu = (cle: string) => {
+    try {
+      return window.localStorage.getItem(cle);
+    } catch {
+      return null;
+    }
+  };
+  const ecrit = (cle: string, valeur: string) => {
+    try {
+      window.localStorage.setItem(cle, valeur);
+    } catch {
+      /* Navigation privée, stockage refusé : le panneau se reverra, et c'est
+         tout. Rien ici ne vaut la peine de casser une page. */
+    }
+  };
+
+  /* Le relief : des crêtes tirées au trait, comme un relevé d'altitude. */
+  const relief = (cv: HTMLCanvasElement) => {
+    const dessiner = () => {
+      const r = cv.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const d = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = Math.round(r.width * d);
+      cv.height = Math.round(r.height * d);
+      const g = cv.getContext('2d');
+      if (!g) return;
+      g.scale(d, d);
+      g.lineWidth = 1;
+      const n = 22;
+      for (let i = 0; i < n; i++) {
+        const u = i / (n - 1);
+        const base = r.height * (0.28 + u * 0.78);
+        g.beginPath();
+        for (let x = 0; x <= r.width; x += 4) {
+          const t = x / r.width;
+          const y =
+            base -
+            Math.sin(t * 3.1 + i * 0.42) * r.height * 0.085 * (1 - u * 0.45) -
+            Math.sin(t * 7.3 - i * 0.27) * r.height * 0.034 -
+            Math.sin(t * 13.7 + i * 0.9) * r.height * 0.012;
+          if (x) g.lineTo(x, y);
+          else g.moveTo(x, y);
+        }
+        g.strokeStyle = `rgba(239,235,226,${(0.055 + (1 - u) * 0.075).toFixed(3)})`;
+        g.stroke();
+      }
+    };
+    dessiner();
+    new ResizeObserver(dessiner).observe(cv);
+  };
+
+  let ouvert: HTMLElement | null = null;
+  let rendre: HTMLElement | null = null;
+
+  const fermer = () => {
+    if (!ouvert) return;
+    const el = ouvert;
+    ouvert = null;
+    el.classList.remove('is-open');
+    document.body.classList.remove('is-locked');
+    rendre?.focus?.();
+    rendre = null;
+    window.setTimeout(() => el.remove(), 520);
+  };
+
+  const brancher = (panneau: HTMLElement, modele: HTMLTemplateElement) => {
+    const messages = document.querySelector<HTMLElement>('[data-invit-messages]');
+
+    panneau.querySelectorAll<HTMLElement>('[data-invit-fermer]').forEach((b) => {
+      b.addEventListener('click', fermer);
+    });
+
+    const form = panneau.querySelector<HTMLFormElement>('[data-invit-form]');
+    if (form) {
+      const champ = form.querySelector<HTMLInputElement>('input[name="email"]');
+      const bouton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      const reponse = panneau.querySelector<HTMLElement>('[data-invit-reponse]');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!champ || !champ.checkValidity()) {
+          champ?.reportValidity();
+          return;
+        }
+        if (bouton) bouton.disabled = true;
+        const url = modele.dataset.url!;
+        const opaque = modele.dataset.opaque === '1';
+        try {
+          if (opaque) {
+            /* Service tiers : il ne répond pas aux pages d'un autre domaine.
+               On envoie sans pouvoir lire la réponse, et c'est son courriel de
+               confirmation qui fait foi — c'est le double consentement. */
+            await fetch(url, {
+              method: 'POST',
+              mode: 'no-cors',
+              body: new URLSearchParams({
+                EMAIL: champ.value,
+                LANGUE: modele.dataset.langue ?? 'fr',
+              }),
+            });
+          } else {
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                email: champ.value,
+                langue: modele.dataset.langue,
+                invitation: modele.dataset.code,
+              }),
+            });
+            if (!res.ok) throw new Error(String(res.status));
+          }
+          panneau.querySelector<HTMLElement>('[data-invit-vue="demande"]')!.hidden = true;
+          const merci = panneau.querySelector<HTMLElement>('[data-invit-vue="merci"]')!;
+          merci.hidden = false;
+          merci.querySelector<HTMLElement>('a,button')?.focus();
+        } catch {
+          if (reponse && messages) {
+            reponse.textContent = messages.dataset.ko ?? '';
+            reponse.setAttribute('data-erreur', '');
+          }
+          if (bouton) bouton.disabled = false;
+        }
+      });
+    }
+
+    /* Le panneau prend tout l'écran : tant qu'il est là, la tabulation doit y
+       rester. Sans cela le lecteur d'écran s'en va parcourir une page qu'on
+       ne voit plus. */
+    panneau.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        fermer();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const prenables = [
+        ...panneau.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input,[tabindex]'),
+      ].filter((el) => !el.closest('[hidden]') && el.offsetParent !== null);
+      if (!prenables.length) return;
+      const premier = prenables[0];
+      const dernier = prenables[prenables.length - 1];
+      if (e.shiftKey && document.activeElement === premier) {
+        e.preventDefault();
+        dernier.focus();
+      } else if (!e.shiftKey && document.activeElement === dernier) {
+        e.preventDefault();
+        premier.focus();
+      }
+    });
+  };
+
+  const ouvrir = () => {
+    if (ouvert) return;
+    const modele = document.querySelector<HTMLTemplateElement>('template[data-invitation]');
+    if (!modele) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const code = modele.dataset.code || '';
+    if (!code || params.get('invitation') !== code) return;
+
+    const rejouer = params.get('rejouer') === '1';
+    const cle = MEMOIRE + code;
+    if (!rejouer && lu(cle)) {
+      nettoyer(params);
+      return;
+    }
+
+    const panneau = modele.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    rendre = document.activeElement as HTMLElement;
+    document.body.appendChild(panneau);
+    document.body.classList.add('is-locked');
+    ouvert = panneau;
+
+    const cv = panneau.querySelector<HTMLCanvasElement>('[data-invit-relief]');
+    if (cv) relief(cv);
+    brancher(panneau, modele);
+
+    requestAnimationFrame(() => {
+      panneau.classList.add('is-open');
+      panneau.querySelector<HTMLElement>('input,button,a')?.focus();
+    });
+
+    ecrit(cle, '1');
+    nettoyer(params);
+  };
+
+  /* La marque quitte l'adresse une fois le panneau ouvert : le lien recopié
+     par le prospect reste présentable, et un rechargement ne le rouvre pas. */
+  const nettoyer = (params: URLSearchParams) => {
+    params.delete('invitation');
+    params.delete('rejouer');
+    const q = params.toString();
+    window.history.replaceState(
+      null,
+      '',
+      window.location.pathname + (q ? `?${q}` : '') + window.location.hash
+    );
+  };
+
+  document.addEventListener('astro:page-load', ouvrir);
+  if (document.readyState !== 'loading') ouvrir();
+  else document.addEventListener('DOMContentLoaded', ouvrir);
+</script>

@@ -6,6 +6,7 @@ import { useTranslations, asset } from '../i18n/utils';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Cart from '../components/Cart.astro';
+import Invitation from '../components/Invitation.astro';
 import Seo from '../components/Seo.astro';
 import type { Maillon } from '../components/FilAriane.astro';
 
@@ -100,6 +101,7 @@ const t = useTranslations(lang);
 
     <Footer lang={lang} fil={fil} />
     <Cart lang={lang} />
+    <Invitation lang={lang} />
 
     <style is:global>
       .main {

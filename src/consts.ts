@@ -58,6 +58,33 @@ export const LISTE_ATTENTE = {
 };
 
 /**
+ * L'invitation — le panneau qui s'ouvre pour les seuls visiteurs venus du
+ * courriel d'invitation au voyage de janvier 2027.
+ *
+ * Il ne paraît que si l'adresse porte la marque : yunma.fr/?invitation=<code>.
+ * Sans elle, le site est exactement celui de tout le monde, et le panneau
+ * n'existe même pas dans la page — son dessin dort dans un `<template>`, que
+ * ni le visiteur ni les moteurs ne voient.
+ *
+ * `url` suit la même règle que la liste d'attente : tant qu'elle est vide, le
+ * panneau n'affiche pas de champ mais un courriel pré-rempli, parce qu'un
+ * formulaire qui avale les adresses sans les enregistrer nulle part serait
+ * pire que pas de formulaire du tout. Le jour où le service existe — Brevo ou
+ * un autre —, renseigner PUBLIC_INVITATION_URL suffit : le dessin et les
+ * textes sont déjà là.
+ *
+ * `opaque` dit que l'adresse est celle d'un service tiers, qui ne répond pas
+ * aux pages d'un autre domaine. On envoie alors sans pouvoir lire la réponse,
+ * et c'est le courriel de confirmation du service qui fait foi — c'est le
+ * fonctionnement normal d'un formulaire Brevo en double consentement.
+ */
+export const INVITATION = {
+  code: import.meta.env.PUBLIC_INVITATION_CODE || 'yunnan2027',
+  url: import.meta.env.PUBLIC_INVITATION_URL || '',
+  opaque: (import.meta.env.PUBLIC_INVITATION_OPAQUE || '') === '1',
+};
+
+/**
  * Rétractation — l'adresse du service qui enregistre les demandes.
  *
  * Même principe que la liste d'attente, et même repli : tant qu'elle est vide,

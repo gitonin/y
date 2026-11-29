@@ -26,6 +26,7 @@
     "test:blocs": "node tests/blocs-de-texte.mjs",
     "test:theme": "node tests/theme-shopify.mjs",
     "test:rupture": "node tests/rupture.mjs",
+    "test:invitation": "node tests/invitation.mjs",
     "test:stock": "node tests/stock.mjs",
     "test:retractation": "node tests/retractation.mjs",
     "test:cgv": "node tests/cgv.mjs",
