@@ -39,7 +39,14 @@ const lienMail = `mailto:${SITE.email}?subject=${encodeURIComponent(i.sujet)}`;
   data-opaque={INVITATION.opaque ? '1' : ''}
   data-langue={lang}
 >
-  <div class="invit" role="dialog" aria-modal="true" aria-labelledby="invit-titre" data-invit>
+  <div
+    class="invit"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="invit-titre"
+    tabindex="-1"
+    data-invit
+  >
     <canvas class="invit__relief" aria-hidden="true" data-invit-relief></canvas>
 
     <div class="invit__barre">
@@ -213,13 +220,16 @@ const lienMail = `mailto:${SITE.email}?subject=${encodeURIComponent(i.sujet)}`;
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    /* Sur un téléphone, le texte descend : le relief occupe le haut, et le
+       bouton tombe sous le pouce plutôt qu'au milieu de l'écran. */
+    justify-content: flex-end;
     padding: clamp(18px, 3vw, 40px) max(16px, env(safe-area-inset-left, 0px))
       clamp(22px, 4vw, 48px) max(16px, env(safe-area-inset-right, 0px));
   }
 
   @media (min-width: 46rem) {
     .invit__corps {
+      justify-content: center;
       padding-left: clamp(32px, 6vw, 96px);
       padding-right: clamp(32px, 6vw, 96px);
     }
@@ -321,6 +331,12 @@ const lienMail = `mailto:${SITE.email}?subject=${encodeURIComponent(i.sujet)}`;
     white-space: nowrap;
   }
 
+  /* Sans champ à côté, le bouton n'a pas à s'étirer sur toute la largeur du
+     rang : il reprend sa taille, celle de son texte. */
+  .invit__form > .invit__envoi:only-child {
+    align-self: flex-start;
+  }
+
   .invit__note {
     margin: 0;
     font-size: 0.72rem;
@@ -395,6 +411,12 @@ const lienMail = `mailto:${SITE.email}?subject=${encodeURIComponent(i.sujet)}`;
     color: var(--paper);
   }
 
+  /* Le panneau prend le focus à l'ouverture pour que le lecteur d'écran
+     l'annonce, mais il n'est pas un bouton : pas d'anneau sur lui. */
+  .invit:focus {
+    outline: none;
+  }
+
   .invit :focus-visible {
     outline: 2px solid var(--accent-clair);
     outline-offset: 2px;
@@ -448,22 +470,26 @@ const lienMail = `mailto:${SITE.email}?subject=${encodeURIComponent(i.sujet)}`;
       if (!g) return;
       g.scale(d, d);
       g.lineWidth = 1;
-      const n = 22;
+      const n = 17;
       for (let i = 0; i < n; i++) {
         const u = i / (n - 1);
-        const base = r.height * (0.28 + u * 0.78);
+        const base = r.height * (0.22 + u * 0.84);
         g.beginPath();
-        for (let x = 0; x <= r.width; x += 4) {
+        for (let x = 0; x <= r.width; x += 3) {
           const t = x / r.width;
+          /* Une montagne n'ondule pas d'un bout à l'autre : elle a des crêtes
+             à des endroits et s'aplatit entre. L'enveloppe donne ce relief-là,
+             que des sinus seuls rendaient en vaguelettes de papier peint. */
+          const env = 0.3 + 0.7 * Math.abs(Math.sin(t * 2.1 + i * 0.31));
           const y =
             base -
-            Math.sin(t * 3.1 + i * 0.42) * r.height * 0.085 * (1 - u * 0.45) -
-            Math.sin(t * 7.3 - i * 0.27) * r.height * 0.034 -
-            Math.sin(t * 13.7 + i * 0.9) * r.height * 0.012;
+            env * Math.sin(t * 3.1 + i * 0.42) * r.height * 0.13 * (1 - u * 0.45) -
+            Math.sin(t * 7.3 - i * 0.27) * r.height * 0.042 -
+            Math.sin(t * 13.7 + i * 0.9) * r.height * 0.013;
           if (x) g.lineTo(x, y);
           else g.moveTo(x, y);
         }
-        g.strokeStyle = `rgba(239,235,226,${(0.055 + (1 - u) * 0.075).toFixed(3)})`;
+        g.strokeStyle = `rgba(239,235,226,${(0.07 + (1 - u) * 0.14).toFixed(3)})`;
         g.stroke();
       }
     };
@@ -599,7 +625,11 @@ const lienMail = `mailto:${SITE.email}?subject=${encodeURIComponent(i.sujet)}`;
 
     requestAnimationFrame(() => {
       panneau.classList.add('is-open');
-      panneau.querySelector<HTMLElement>('input,button,a')?.focus();
+      /* Le panneau lui-même, et non le premier bouton : celui-ci est la croix
+         de fermeture, et lui donner l'anneau de focus revient à proposer de
+         partir avant d'avoir lu. Le lecteur d'écran annonce alors le dialogue
+         et son titre, ce qui est exactement ce qu'il faut. */
+      panneau.focus();
     });
 
     ecrit(cle, '1');

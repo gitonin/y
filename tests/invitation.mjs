@@ -94,7 +94,14 @@ try {
       contient(horsModele(page), i.texte),
       false
     );
-    check(`${lang} — aucun panneau n’est posé dans le corps`, /<div[^>]*class="invit"/.test(page), false);
+    /* Hors du template : c'est là qu'il ne doit rien y avoir. Le dessin est
+       bien dans la page, mais dans le seul endroit qui ne compte pour
+       personne — ni pour le visiteur, ni pour les moteurs. */
+    check(
+      `${lang} — aucun panneau n’est posé dans le corps`,
+      /<div[^>]*class="invit"/.test(horsModele(page)),
+      false
+    );
   }
 
   /* Le panneau est sur toutes les pages : le lien du courriel peut mener où
@@ -159,7 +166,7 @@ try {
       const ctx = await nav.newContext();
       const { page, bruit } = await ouvrir(ctx, '/fr/');
       await page.waitForTimeout(400);
-      check('aucun panneau ne s’ouvre', await visible(page));
+      check('aucun panneau ne s’ouvre', await visible(page), false);
       check(
         'le corps n’est pas verrouillé',
         await page.evaluate(() => document.body.classList.contains('is-locked')),
