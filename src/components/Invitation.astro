@@ -331,10 +331,15 @@ const lienMail = `mailto:${SITE.email}?subject=${encodeURIComponent(i.sujet)}`;
     white-space: nowrap;
   }
 
-  /* Sans champ à côté, le bouton n'a pas à s'étirer sur toute la largeur du
-     rang : il reprend sa taille, celle de son texte. */
-  .invit__form > .invit__envoi:only-child {
-    align-self: flex-start;
+  /* Dans la charte, un bouton prend la largeur de son conteneur. Seul, c'est
+     ce qu'on veut : l'appel est large, il se voit. À côté d'un champ, non —
+     il reprendrait la moitié du rang et ne laisserait pas la place d'écrire
+     une adresse. */
+  @media (min-width: 34rem) {
+    .invit__champ ~ .invit__envoi {
+      width: auto;
+      flex: 0 0 auto;
+    }
   }
 
   .invit__note {
