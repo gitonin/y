@@ -720,7 +720,14 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
    * ---------------------------------------------------------------- */
   .invit-bulle {
     position: fixed;
-    left: 50%;
+    /* Centrée par les deux bords et non par « gauche à cinquante pour
+       cent » : avec celui-ci, la largeur disponible n'était que la moitié
+       droite de l'écran, et le texte tombait sur trois lignes dans une
+       bulle qui avait pourtant la place. */
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    width: max-content;
     bottom: max(14px, env(safe-area-inset-bottom, 0px));
     z-index: 150;
     display: flex;
@@ -734,7 +741,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     gap: 6px;
     max-width: min(92vw, 23rem);
     opacity: 0;
-    transform: translate(-50%, 10px);
+    transform: translateY(10px);
     transition:
       opacity 0.4s ease,
       transform 0.4s ease;
@@ -742,7 +749,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
 
   .invit-bulle.is-open {
     opacity: 1;
-    transform: translateX(-50%);
+    transform: none;
   }
 
   .invit-bulle__ouvrir {
