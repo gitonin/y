@@ -563,7 +563,8 @@
         "insta": "Suivre le périple",
         "partager": "Partager le voyage",
         "partageTitre": "Yunma repart au Yunnan",
-        "partageTexte": "Yunma repart au Yunnan pour la récolte 2027. Suivez le voyage.",
+        "partageTexte": "Yunma repart au Yunnan pour la récolte 2027. Suivez le voyage sur Instagram @yunma.coffee.",
+        "partageInvite": "Suivez notre voyage sur Instagram @yunma.coffee",
         "copier": "Copier le lien",
         "copie": "Lien copié"
       }
@@ -1131,7 +1132,8 @@
         "insta": "Follow the journey",
         "partager": "Share the journey",
         "partageTitre": "Yunma is going back to Yunnan",
-        "partageTexte": "Yunma is going back to Yunnan for the 2027 harvest. Follow the journey.",
+        "partageTexte": "Yunma is going back to Yunnan for the 2027 harvest. Follow the journey on Instagram @yunma.coffee.",
+        "partageInvite": "Follow our journey on Instagram @yunma.coffee",
         "copier": "Copy the link",
         "copie": "Link copied"
       }
@@ -1699,7 +1701,8 @@
         "insta": "关注旅程",
         "partager": "分享这趟旅程",
         "partageTitre": "云马再赴云南",
-        "partageTexte": "云马为 2027 年的收成再赴云南。欢迎跟随这趟旅程。",
+        "partageTexte": "云马为 2027 年的收成再赴云南。在 Instagram 关注 @yunma.coffee，跟随这趟旅程。",
+        "partageInvite": "在 Instagram 关注我们的旅程 @yunma.coffee",
         "copier": "复制链接",
         "copie": "链接已复制"
       }

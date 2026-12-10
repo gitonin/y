@@ -77,6 +77,9 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
   data-partage-titre={i.partageTitre}
   data-partage-texte={i.partageTexte}
   data-partage-lien={lienPartage}
+  data-partage-sur={cartes[0].sur}
+  data-partage-mot={cartes[0].titre}
+  data-partage-invite={i.partageInvite}
   data-logo={asset('brand/yunma-logo.svg')}
   data-adresse={SITE.domain}
   data-fichier={`yunma-${INVITATION.code}.png`}
@@ -675,23 +678,30 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     align-items: center;
     gap: 7px;
     text-decoration: none;
-    background: var(--olive);
-    color: var(--paper);
+    background: #fff;
+    color: var(--ink);
     border-radius: 999px;
-    padding: 8px 15px;
+    padding: 9px 16px;
     font-size: 0.74rem;
     font-weight: var(--w-medium);
     letter-spacing: 0.04em;
-    transition: background 0.2s;
+    /* Le blanc sur un fond flou dont on ne sait rien a besoin d'un relief :
+       l'ombre le décolle sans rien lui ajouter de visible. */
+    box-shadow: 0 2px 10px rgba(33, 33, 33, 0.18);
+    transition:
+      background 0.2s,
+      color 0.2s;
   }
 
   .invit__canal--insta {
-    background: var(--ink);
+    background: var(--accent);
+    color: var(--paper);
+    box-shadow: 0 2px 10px rgba(185, 95, 44, 0.3);
   }
 
   .invit__canal:hover,
   .invit__canal:focus-visible {
-    background: var(--olive-soft);
+    background: var(--paper);
   }
 
   .invit__canal--insta:hover,
@@ -720,8 +730,9 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     box-shadow:
       0 8px 24px rgba(33, 33, 33, 0.18),
       0 1px 3px rgba(33, 33, 33, 0.12);
-    padding: 5px 6px 5px 5px;
-    gap: 2px;
+    padding: 5px 8px 5px 5px;
+    gap: 6px;
+    max-width: min(92vw, 23rem);
     opacity: 0;
     transform: translate(-50%, 10px);
     transition:
@@ -758,30 +769,32 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
   }
 
   .invit-bulle__mot {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: var(--w-semi);
     line-height: 1.25;
-    /* Deux lignes, pas trois : au milieu du bas, la bulle a la place, et
-       trois lignes la font paraître bavarde. */
-    max-width: 11.5rem;
+    /* Rien ne bride ce texte : c'est la bulle qui a une largeur maximale, et
+       le mot s'y range de lui-même en une ou deux lignes. */
   }
 
+  /* Une croix qu'on puisse viser : six points de côté, c'était une cible de
+     tireur d'élite. */
   .invit-bulle__croix {
     appearance: none;
     border: 0;
     background: none;
     cursor: pointer;
     color: var(--ink);
-    opacity: 0.45;
-    padding: 6px;
+    opacity: 0.5;
+    padding: 10px;
+    flex: 0 0 auto;
     display: inline-flex;
     border-radius: 50%;
     transition: opacity 0.2s;
   }
 
   .invit-bulle__croix svg {
-    width: 15px;
-    height: 15px;
+    width: 19px;
+    height: 19px;
   }
 
   .invit-bulle__croix:hover,
@@ -883,8 +896,6 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
   let ouvert: HTMLElement | null = null;
   let bulle: HTMLElement | null = null;
   let rendre: HTMLElement | null = null;
-  /* L'image de la carte qu'on regarde, tenue prête. */
-  let preparer: ((carte: HTMLElement) => void) | null = null;
 
   const fermer = () => {
     if (!ouvert) return;
@@ -964,7 +975,6 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
         p.toggleAttribute('data-ici', n === ici);
         p.toggleAttribute('data-vu', n < ici);
       });
-      if (cartes[ici]) preparer?.(cartes[ici]);
       const titre = cartes[ici]?.querySelector('.invit__titre')?.textContent?.trim();
       if (titre) panneau.setAttribute('aria-label', titre);
     };
@@ -1139,20 +1149,19 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
 
   const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 
-  const fabriquerImage = async (carte: HTMLElement, logo: string, adresse: string) => {
-    const photo = carte.querySelector<HTMLImageElement>('.invit__photo');
-    const sur = carte.querySelector<HTMLElement>('[data-invit-vue]:not([hidden]) .invit__sur, .invit__sur');
-    const titre = carte.querySelector<HTMLElement>(
-      '[data-invit-vue]:not([hidden]) .invit__titre, .invit__titre'
-    );
-    /* Les cartes n'affichent plus que le sur-titre et le titre ; le mot qui
-       les accompagnait reste sur la carte, en attribut, pour l'image qu'on
-       partage — sans lui, celui qui la croise ne sait pas ce qu'on propose. */
-    const texte =
-      carte.querySelector<HTMLElement>('[data-invit-vue]:not([hidden]) .invit__texte')?.textContent ||
-      carte.dataset.texte ||
-      '';
+  /* L'image qu'on partage est toujours la même, quelle que soit la carte
+     regardée : le portrait d'ouverture, et une invitation à suivre le
+     voyage sur Instagram. Une image qui change selon l'endroit où l'on en
+     est raconterait une histoire différente à chaque partage ; celle-ci dit
+     une seule chose, et la dit bien. */
+  const fabriquerImage = async (panneau: HTMLElement, d: DOMStringMap) => {
+    const photo = panneau.querySelector<HTMLImageElement>('[data-carte="0"] .invit__photo');
     if (!photo) return null;
+    const sur = d.partageSur ?? '';
+    const titre = d.partageMot ?? '';
+    const texte = d.partageInvite ?? '';
+    const logo = d.logo ?? '';
+    const adresse = d.adresse ?? '';
 
     const L = 1080;
     const H = 1350;
@@ -1181,7 +1190,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
       g.fillStyle = '#b95f2c';
       g.font = `500 30px ${SANS}`;
       g.letterSpacing = '4px';
-      g.fillText((sur.textContent || '').trim().toUpperCase(), marge, y);
+      g.fillText(sur.toUpperCase(), marge, y);
       g.letterSpacing = '0px';
       y += 62;
     }
@@ -1189,19 +1198,19 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     if (titre) {
       g.fillStyle = '#212121';
       g.font = `600 68px ${SANS}`;
-      for (const l of lignes(g, (titre.textContent || '').trim(), L - marge * 2)) {
+      for (const l of lignes(g, titre, L - marge * 2)) {
         g.fillText(l, marge, y);
         y += 78;
       }
     }
 
-    /* Le mot qui suit : sans lui, celui qui croise l'image dans une story
-       voit une belle montagne et ne sait pas ce qu'on lui propose. */
+    /* L'invitation : sans elle, celui qui croise l'image dans une story voit
+       deux inconnus devant un beau paysage et ne sait pas où les suivre. */
     if (texte) {
       y += 14;
       g.fillStyle = 'rgba(33,33,33,.72)';
       g.font = `400 34px ${SANS}`;
-      for (const l of lignes(g, texte.trim(), L - marge * 2)) {
+      for (const l of lignes(g, texte, L - marge * 2)) {
         g.fillText(l, marge, y);
         y += 46;
       }
@@ -1245,25 +1254,12 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     };
     copie?.addEventListener('click', copier);
 
-    /* L'image de la carte regardée, fabriquée d'avance. */
-    let imageCarte: HTMLElement | null = null;
+    /* L'image, fabriquée une fois pour toutes dès l'ouverture : elle ne
+       dépend plus de la carte regardée. */
     let image: Blob | null = null;
-    let enCours = 0;
-    preparer = (carte) => {
-      if (carte === imageCarte) return;
-      imageCarte = carte;
-      image = null;
-      /* La dernière carte n'en est pas une et n'a pas de photographie : on
-         partage alors celle d'ouverture, qui porte le voyage aussi bien. */
-      const avecPhoto = carte.querySelector('.invit__photo')
-        ? carte
-        : panneau.querySelector<HTMLElement>('[data-carte="0"]');
-      if (!avecPhoto) return;
-      const tour = ++enCours;
-      void fabriquerImage(avecPhoto, d.logo ?? '', d.adresse ?? '').then((b) => {
-        if (tour === enCours) image = b;
-      });
-    };
+    void fabriquerImage(panneau, d).then((b) => {
+      image = b;
+    });
 
     /* Partager : le téléphone sait le faire mieux que nous — il propose
        Instagram, WhatsApp, les messages, tout ce que la personne a installé.
