@@ -546,6 +546,7 @@
             "texte": "Les étapes du voyage, puis l’invitation à la dégustation."
           }
         ],
+        "appel": "Suivez le voyage, et goûtez les premiers lots à notre retour.",
         "champLabel": "Votre adresse électronique",
         "placeholder": "votre adresse",
         "cta": "Être de la dégustation",
@@ -1109,6 +1110,7 @@
             "texte": "Each leg of the journey, then the tasting invitation."
           }
         ],
+        "appel": "Follow the journey, and taste the first lots when we return.",
         "champLabel": "Your email address",
         "placeholder": "your address",
         "cta": "Join the tasting",
@@ -1672,6 +1674,7 @@
             "texte": "旅程的每一站，以及品鉴邀请。"
           }
         ],
+        "appel": "跟随旅程，归来时第一批豆子请您先尝。",
         "champLabel": "您的电子邮箱",
         "placeholder": "您的邮箱",
         "cta": "参加品鉴",

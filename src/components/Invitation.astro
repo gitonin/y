@@ -88,15 +88,15 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
         height="648"
       />
       <div class="invit__outils">
-        <button class="invit__icone" type="button" data-invit-partage>
+        <button class="invit__partage" type="button" data-invit-partage>
           <svg viewBox="0 0 22 22" aria-hidden="true" fill="none">
             <path
               d="M15.5 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM6.5 13.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM15.5 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM8.7 12.3l4.6 2.4M13.3 7.3 8.7 9.7"
               stroke="currentColor"
-              stroke-width="1.3"
+              stroke-width="1.5"
               stroke-linecap="round"></path>
           </svg>
-          <span class="invit__iconeMot">{i.partager}</span>
+          <span class="invit__partageMot">{i.partager}</span>
         </button>
         <button class="invit__icone" type="button" aria-label={i.fermer} data-invit-fermer>
           <svg viewBox="0 0 22 22" aria-hidden="true"
@@ -111,28 +111,33 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
         {
           cartes.map((c, n) => (
             <article class="invit__carte" data-carte={n}>
-              <Photo
-                name={PHOTOS[n]}
-                lang={lang}
-                class="invit__photo"
-                sizes="(max-width: 30rem) 92vw, 26rem"
-              />
-              <div class="invit__voile" />
-              <div class="invit__mot">
-                {n === dernier ? (
+              <div class="invit__vue">
+                <Photo
+                  name={PHOTOS[n]}
+                  lang={lang}
+                  class="invit__photo"
+                  sizes="(max-width: 30rem) 92vw, 26rem"
+                />
+              </div>
+              {/* Le texte sur un aplat de papier, et non sur la photographie :
+                  il se lit toujours, l'ombre de la carte se voit enfin sur le
+                  fond clair, et les arrondis du bas redeviennent nets — du
+                  sombre sur du sombre les mangeait. */}
+              <div class="invit__plaque">
+                {n === 0 || n === dernier ? (
                   <>
                     <div data-invit-vue="demande">
                       <p class="label invit__sur">{c.sur}</p>
                       <h2 class="invit__titre">{c.titre}</h2>
-                      <p class="invit__texte">{c.texte}</p>
+                      <p class="invit__texte">{n === 0 ? i.appel : c.texte}</p>
                       {enLigne ? (
                         <form class="invit__form" data-invit-form>
-                          <label class="visually-hidden" for="invit-mail">
+                          <label class="visually-hidden" for={`invit-mail-${n}`}>
                             {i.champLabel}
                           </label>
                           <input
                             class="invit__champ"
-                            id="invit-mail"
+                            id={`invit-mail-${n}`}
                             name="email"
                             type="email"
                             required
@@ -172,7 +177,6 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
                           {i.insta} <span aria-hidden="true">→</span>
                         </a>
                       </div>
-                      <p class="invit__note" data-invit-copie>{i.copier}</p>
                     </div>
                   </>
                 ) : (
@@ -211,11 +215,12 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     z-index: 200;
     display: flex;
     flex-direction: column;
-    /* Le site reste là, derrière, flou : on n'a pas quitté Yunma, on a reçu
-       quelque chose par-dessus. Le voile beige est celui du papier du site. */
-    background: rgba(239, 235, 226, 0.86);
-    backdrop-filter: blur(24px) saturate(1.05);
-    -webkit-backdrop-filter: blur(24px) saturate(1.05);
+    /* Le site reste là, derrière : on n'a pas quitté Yunma, on a reçu quelque
+       chose par-dessus. Le flou est assez léger pour qu'on reconnaisse la
+       page — les cerises de l'accueil doivent se deviner. */
+    background: rgba(239, 235, 226, 0.52);
+    backdrop-filter: blur(7px) saturate(1.04);
+    -webkit-backdrop-filter: blur(7px) saturate(1.04);
     color: var(--ink);
     opacity: 0;
     transition: opacity 0.45s ease;
@@ -225,8 +230,8 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     opacity: 1;
   }
 
-  /* L'en-tête du site reste collé en haut de page. Derrière un voile flou,
-     ses icônes fines ne s'effacent pas : on voyait le panier de la boutique
+  /* L'en-tête du site reste collé en haut de page. Derrière un voile, ses
+     icônes fines ne s'effacent pas : on voyait le panier de la boutique
      passer sous la croix de fermeture, et deux logos Yunma l'un sur l'autre.
      Il s'efface le temps de l'invitation, et revient avec elle. */
   body.invit-ouvert .hd {
@@ -247,7 +252,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 14px max(16px, env(safe-area-inset-right, 0px)) 6px
+    padding: 12px max(16px, env(safe-area-inset-right, 0px)) 6px
       max(16px, env(safe-area-inset-left, 0px));
   }
 
@@ -260,7 +265,57 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
   .invit__outils {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 10px;
+  }
+
+  /* Partager n'est pas une option discrète : c'est ce qui fait voyager
+     l'invitation. Le bouton porte donc la couleur de la marque, et se voit. */
+  .invit__partage {
+    appearance: none;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: var(--w-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--paper);
+    background: var(--accent);
+    border-radius: 999px;
+    height: 42px;
+    min-width: 42px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 3px 10px rgba(185, 95, 44, 0.3);
+    transition: background 0.2s;
+  }
+
+  .invit__partage:hover,
+  .invit__partage:focus-visible {
+    background: var(--accent-deep);
+  }
+
+  .invit__partage svg {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+  }
+
+  .invit__partageMot {
+    display: none;
+  }
+
+  @media (min-width: 30rem) {
+    .invit__partage {
+      padding: 0 18px 0 15px;
+    }
+
+    .invit__partageMot {
+      display: inline;
+    }
   }
 
   .invit__icone {
@@ -272,33 +327,18 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     padding: 9px;
     border-radius: 4px;
     display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font: inherit;
-    font-size: 0.78rem;
-    opacity: 0.68;
+    opacity: 0.7;
     transition: opacity 0.2s;
   }
 
   .invit__icone svg {
-    width: 20px;
-    height: 20px;
-    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
   }
 
   .invit__icone:hover,
   .invit__icone:focus-visible {
     opacity: 1;
-  }
-
-  .invit__iconeMot {
-    display: none;
-  }
-
-  @media (min-width: 30rem) {
-    .invit__iconeMot {
-      display: inline;
-    }
   }
 
   /* La scène : elle prend ce qui reste, et la pile se centre dedans. */
@@ -314,22 +354,14 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
 
   .invit__pile {
     position: relative;
-    /* Trois sur quatre, et non la hauteur entière de l'écran. Les
-       photographies du site sont en format paysage : dans une carte très
-       élancée, « couvrir » montre toute leur hauteur — ciel compris — et
-       n'en garde qu'une tranche étroite. Deux cartes de suite à moitié
-       vides, et le récit s'affaisse. */
-    width: min(100%, 26rem);
-    aspect-ratio: 3 / 4;
-    max-height: 100%;
+    width: min(100%, 25rem);
+    height: 100%;
+    max-height: 40rem;
   }
 
-  /* Sur un grand écran, la carte occupe la place qu'elle mérite : à
-     vingt-six rem au milieu de quatorze cents points, elle avait l'air d'une
-     vignette posée là. */
   @media (min-width: 60rem) and (min-height: 44rem) {
     .invit__pile {
-      width: min(100%, 30rem);
+      width: min(100%, 28rem);
     }
   }
 
@@ -338,18 +370,15 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     inset: 0;
     border-radius: 20px;
     overflow: hidden;
-    background: var(--ink);
-    color: var(--paper);
-    /* Le liseré compte autant que l'ombre : sur un fond beige, le haut pâle
-       d'une photographie de brume se confond avec la page, et la carte n'a
-       plus de bord. */
+    background: var(--paper);
+    color: var(--ink);
+    /* L'ombre se voit enfin : la carte finit sur du papier clair, et non sur
+       un dégradé sombre qui se perdait dans la photographie. */
     box-shadow:
-      0 18px 40px rgba(33, 33, 33, 0.22),
-      0 2px 6px rgba(33, 33, 33, 0.12),
-      inset 0 0 0 1px rgba(33, 33, 33, 0.14);
+      0 20px 44px rgba(33, 33, 33, 0.2),
+      0 3px 8px rgba(33, 33, 33, 0.1);
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
     touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
@@ -366,6 +395,14 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     pointer-events: none;
   }
 
+  .invit__vue {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--ink);
+  }
+
   .invit__photo {
     position: absolute;
     inset: 0;
@@ -375,38 +412,24 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     pointer-events: none;
   }
 
-  /* Le voile : le texte doit se lire sur n'importe quelle photographie, y
-     compris une crête en plein soleil. */
-  .invit__voile {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      to top,
-      rgba(20, 18, 16, 0.93) 0%,
-      rgba(20, 18, 16, 0.8) 26%,
-      rgba(20, 18, 16, 0.3) 58%,
-      rgba(20, 18, 16, 0.2) 100%
-    );
-  }
-
-  .invit__mot {
-    position: relative;
+  .invit__plaque {
+    flex: 0 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 22px clamp(18px, 5vw, 26px) clamp(20px, 5vw, 26px);
+    gap: 9px;
+    padding: 18px clamp(16px, 4.5vw, 24px) clamp(18px, 4.5vw, 22px);
+    background: var(--paper);
   }
 
-  .invit__mot > [data-invit-vue] {
+  .invit__plaque > [data-invit-vue] {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 9px;
   }
 
   .invit__sur {
     margin: 0;
-    color: var(--accent-clair);
+    color: var(--accent);
   }
 
   .invit__titre {
@@ -414,25 +437,25 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     font-family: var(--font-titre);
     font-weight: var(--w-semi);
     letter-spacing: -0.022em;
-    line-height: 1.04;
-    font-size: clamp(1.7rem, 1.3rem + 1.9vw, 2.3rem);
+    line-height: 1.05;
+    font-size: clamp(1.45rem, 1.2rem + 1.2vw, 1.95rem);
     text-wrap: balance;
-    color: var(--paper);
+    color: var(--ink);
   }
 
   .invit__texte {
     margin: 0;
-    font-size: 0.92rem;
-    line-height: 1.45;
-    color: rgba(239, 235, 226, 0.88);
-    max-width: 32ch;
+    font-size: 0.88rem;
+    line-height: 1.42;
+    color: var(--ink-70, #4a4a4a);
+    max-width: 34ch;
   }
 
   .invit__form {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin: 4px 0 0;
+    margin: 3px 0 0;
   }
 
   @media (min-width: 26rem) {
@@ -456,7 +479,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     font-size: 1rem;
     color: var(--ink);
     background: var(--white);
-    border: 1px solid rgba(33, 33, 33, 0.2);
+    border: 1px solid rgba(33, 33, 33, 0.22);
     border-radius: 3px;
     padding: 11px 12px;
   }
@@ -467,38 +490,35 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
 
   .invit__note {
     margin: 0;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     line-height: 1.4;
-    color: rgba(239, 235, 226, 0.62);
+    color: rgba(33, 33, 33, 0.52);
   }
 
   .invit__note[data-erreur] {
-    color: var(--accent-clair);
-  }
-
-  [data-invit-copie] {
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    align-self: flex-start;
+    color: var(--accent-deep);
   }
 
   .invit__actions {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 9px;
     margin-top: 2px;
   }
 
   .invit__lien {
-    color: var(--paper);
-    font-size: 0.85rem;
+    color: var(--ink);
+    font-size: 0.82rem;
     text-decoration: none;
+    border-bottom: 1px solid rgba(33, 33, 33, 0.3);
+    align-self: flex-start;
+    padding-bottom: 1px;
   }
 
   .invit__lien:hover,
   .invit__lien:focus-visible {
-    color: var(--accent-clair);
+    color: var(--accent-deep);
+    border-bottom-color: var(--accent);
   }
 
   /* Le bas : où l'on en est, et comment avancer. */
@@ -509,7 +529,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     align-items: center;
     gap: 8px;
     padding: 10px max(16px, env(safe-area-inset-left, 0px))
-      max(14px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
+      max(12px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
   }
 
   .invit__points {
@@ -524,7 +544,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: rgba(33, 33, 33, 0.22);
+    background: rgba(33, 33, 33, 0.24);
     cursor: pointer;
     transition:
       background 0.3s,
@@ -537,15 +557,15 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
   }
 
   .invit__point[data-vu] {
-    background: rgba(185, 95, 44, 0.45);
+    background: rgba(185, 95, 44, 0.5);
   }
 
   .invit__glisse {
     margin: 0;
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: rgba(33, 33, 33, 0.45);
+    color: rgba(33, 33, 33, 0.5);
     transition: opacity 0.4s;
   }
 
@@ -804,11 +824,13 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
       b.addEventListener('click', partager);
     });
 
-    const form = panneau.querySelector<HTMLFormElement>('[data-invit-form]');
-    if (form) {
+    /* Deux formulaires : celui de la première carte, pour ceux qui ne liront
+       pas la suite, et celui de la dernière, pour ceux qui l'auront lue. Le
+       même geste les sert tous les deux. */
+    panneau.querySelectorAll<HTMLFormElement>('[data-invit-form]').forEach((form) => {
       const champ = form.querySelector<HTMLInputElement>('input[name="email"]');
       const bouton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-      const reponse = panneau.querySelector<HTMLElement>('[data-invit-reponse]');
+      const reponse = form.parentElement?.querySelector<HTMLElement>('[data-invit-reponse]');
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -839,10 +861,18 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
             });
             if (!res.ok) throw new Error(String(res.status));
           }
-          panneau.querySelector<HTMLElement>('[data-invit-vue="demande"]')!.hidden = true;
-          const merci = panneau.querySelector<HTMLElement>('[data-invit-vue="merci"]')!;
-          merci.hidden = false;
-          merci.querySelector<HTMLElement>('button,a')?.focus();
+          /* Inscrit une fois, inscrit partout : les deux cartes qui
+             demandaient l'adresse passent ensemble au remerciement. */
+          panneau.querySelectorAll<HTMLElement>('[data-invit-vue="demande"]').forEach((v) => {
+            v.hidden = true;
+          });
+          panneau.querySelectorAll<HTMLElement>('[data-invit-vue="merci"]').forEach((v) => {
+            v.hidden = false;
+          });
+          form
+            .closest('.invit__plaque')
+            ?.querySelector<HTMLElement>('[data-invit-vue="merci"] button,[data-invit-vue="merci"] a')
+            ?.focus();
         } catch {
           if (reponse) {
             reponse.textContent = d.ko ?? '';
@@ -851,7 +881,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
           if (bouton) bouton.disabled = false;
         }
       });
-    }
+    });
 
     /* Le panneau prend tout l'écran : tant qu'il est là, la tabulation doit y
        rester. Sans cela le lecteur d'écran s'en va parcourir une page qu'on
@@ -885,12 +915,25 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
 
     const params = new URLSearchParams(window.location.search);
     const code = modele.dataset.code || '';
-    if (!code || params.get('invitation') !== code) return;
+    const marque = !!code && params.get('invitation') === code;
+
+    /* L'invitation s'ouvre pour tout le monde, et non plus pour les seuls
+       porteurs d'une marque dans l'adresse : celui qui arrive par yunma.fr
+       doit la voir aussi. Le lien du courriel n'a donc plus rien de
+       particulier à porter — et comme il n'y a plus de marque à effacer,
+       l'adresse qu'on recopie reste entière.
+
+       Sur l'accueil seulement, cependant : quelqu'un qui cherche un café et
+       tombe sur sa fiche vient acheter, pas voyager. La marque, elle, ouvre
+       le panneau n'importe où — c'est ce qui permet d'essayer. */
+    const accueil = /\/(fr|en|zh)\/$/.test(window.location.pathname) || window.location.pathname === '/';
+    if (!accueil && !marque) return;
 
     const rejouer = params.get('rejouer') === '1';
     const cle = MEMOIRE + code;
+    /* Vu une fois, on ne le remontre pas : l'invitation n'est pas un péage. */
     if (!rejouer && lu(cle)) {
-      nettoyer(params);
+      if (marque) nettoyer(params);
       return;
     }
 
@@ -913,11 +956,12 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     });
 
     ecrit(cle, '1');
-    nettoyer(params);
+    if (marque) nettoyer(params);
   };
 
-  /* La marque quitte l'adresse une fois le panneau ouvert : le lien recopié
-     par le prospect reste présentable, et un rechargement ne le rouvre pas. */
+  /* Il n'y a plus que la marque d'essai à effacer, et seulement si elle est
+     là : l'adresse ordinaire, elle, reste entière — c'est elle qu'on
+     recopie et qu'on partage. */
   const nettoyer = (params: URLSearchParams) => {
     params.delete('invitation');
     params.delete('rejouer');
