@@ -515,7 +515,6 @@
       },
       "invitation": {
         "fermer": "Fermer et voir le site",
-        "glissez": "Glissez pour suivre",
         "etape": "Carte {n} sur {total}",
         "suivant": "Carte suivante",
         "precedent": "Carte précédente",
@@ -546,8 +545,12 @@
             "texte": "Le grain vert, trié, prêt pour le retour."
           }
         ],
-        "whatsapp": "Suivre le voyage",
-        "whatsappNote": "Sur WhatsApp, sans donner votre numéro.",
+        "suivre": "Suivez notre voyage",
+        "whatsapp": "WhatsApp",
+        "instagram": "Instagram",
+        "bulle": "Suivez notre voyage au Yunnan",
+        "bulleFermer": "Masquer l’invitation",
+        "rouvrir": "Rouvrir l’invitation",
         "champLabel": "Votre adresse électronique",
         "placeholder": "votre adresse",
         "cta": "Être de la dégustation",
@@ -1080,7 +1083,6 @@
       },
       "invitation": {
         "fermer": "Close and see the site",
-        "glissez": "Swipe to follow",
         "etape": "Card {n} of {total}",
         "suivant": "Next card",
         "precedent": "Previous card",
@@ -1111,8 +1113,12 @@
             "texte": "Green coffee, sorted, ready for the journey back."
           }
         ],
-        "whatsapp": "Follow the journey",
-        "whatsappNote": "On WhatsApp, without giving your number.",
+        "suivre": "Follow our journey",
+        "whatsapp": "WhatsApp",
+        "instagram": "Instagram",
+        "bulle": "Follow our journey to Yunnan",
+        "bulleFermer": "Hide the invitation",
+        "rouvrir": "Reopen the invitation",
         "champLabel": "Your email address",
         "placeholder": "your address",
         "cta": "Join the tasting",
@@ -1645,7 +1651,6 @@
       },
       "invitation": {
         "fermer": "关闭，查看网站",
-        "glissez": "滑动查看",
         "etape": "第 {n} 张，共 {total} 张",
         "suivant": "下一张",
         "precedent": "上一张",
@@ -1676,8 +1681,12 @@
             "texte": "分拣好的生豆，等着启程。"
           }
         ],
-        "whatsapp": "跟随旅程",
-        "whatsappNote": "在 WhatsApp 上，无需留下号码。",
+        "suivre": "跟随我们的旅程",
+        "whatsapp": "WhatsApp",
+        "instagram": "Instagram",
+        "bulle": "跟随我们的云南之行",
+        "bulleFermer": "隐藏邀请",
+        "rouvrir": "重新打开邀请",
         "champLabel": "您的电子邮箱",
         "placeholder": "您的邮箱",
         "cta": "参加品鉴",
