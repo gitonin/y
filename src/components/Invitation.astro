@@ -1,25 +1,34 @@
 ---
 /**
- * L'invitation — le panneau du voyage de janvier 2027.
+ * L'invitation — le voyage de janvier 2027, en cartes qu'on fait glisser.
  *
  * Il ne s'ouvre que pour les visiteurs venus du courriel d'invitation, que
  * l'adresse reconnaît à sa marque : yunma.fr/?invitation=yunnan2027. Pour tous
  * les autres, le site est exactement celui d'aujourd'hui.
  *
- * Le dessin dort dans un `<template>`, et c'est voulu : le contenu d'un
- * `<template>` n'est pas dans la page. Un visiteur ordinaire ne le voit pas,
- * aucune feuille de style ne s'y applique, et les moteurs n'y lisent rien —
- * le texte du panneau ne vient donc pas brouiller celui de l'accueil. Le
- * script ne le recopie dans la page que si la marque est là.
+ * Le dessin dort dans un `<template>`, et c'est le point important : le
+ * contenu d'un `<template>` n'est pas dans la page. Un visiteur ordinaire ne
+ * le voit pas, aucune feuille de style ne s'y applique, les images ne se
+ * chargent pas, et les moteurs n'y lisent rien — le texte des cartes ne vient
+ * donc pas brouiller celui de l'accueil. Le script ne le recopie dans le
+ * corps que si la marque est là.
  *
- * Le champ de saisie suit la règle de la liste d'attente : tant que le service
- * d'enregistrement n'est pas renseigné, le panneau propose un courriel
- * pré-rempli plutôt qu'un formulaire qui avalerait les adresses sans les
- * garder nulle part. Voir INVITATION dans `src/consts.ts`.
+ * Cinq cartes, et un ordre qui n'est pas celui d'un argumentaire : le lieu,
+ * les gens, le choix, la récolte, puis seulement la demande. Une demande
+ * placée au milieu d'un récit l'interrompt ; placée à la fin, elle le
+ * conclut. Le partage, lui, vient après l'inscription — c'est le moment où
+ * l'on vient de dire oui.
+ *
+ * Le champ de saisie suit la règle de la liste d'attente : tant que le
+ * service d'enregistrement n'est pas renseigné, la dernière carte propose un
+ * courriel pré-rempli plutôt qu'un formulaire qui avalerait les adresses sans
+ * les garder nulle part. Voir INVITATION dans `src/consts.ts`.
  */
 import { INVITATION, SITE } from '../consts';
 import type { Lang } from '../i18n/utils';
-import { useTranslations } from '../i18n/utils';
+import { useTranslations, asset } from '../i18n/utils';
+import Photo from './Photo.astro';
+import type { PhotoName } from '../data/photos';
 
 interface Props {
   lang: Lang;
@@ -28,8 +37,25 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const i = t.invitation;
 
+/* Les photographies restent dans le code, et non dans le fichier de contenu :
+   un nom mal recopié arrêterait la construction du site entier. Le contenu ne
+   porte que les mots. L'ordre suit celui des cartes. */
+const PHOTOS: PhotoName[] = [
+  'cretes-brumeuses',
+  'ferme-torch-estate',
+  'cerises-branche-02',
+  'producteur-gaosheng',
+  'la-multisensorialite-du-cafe-03',
+];
+
+const cartes = i.cartes;
+const dernier = cartes.length - 1;
 const enLigne = !!INVITATION.url;
 const lienMail = `mailto:${SITE.email}?subject=${encodeURIComponent(i.sujet)}`;
+
+/* Le lien qu'on partage ouvre le voyage chez celui qui le reçoit, et non la
+   page d'accueil : c'est tout l'objet du partage. */
+const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
 ---
 
 <template
@@ -38,99 +64,143 @@ const lienMail = `mailto:${SITE.email}?subject=${encodeURIComponent(i.sujet)}`;
   data-url={INVITATION.url}
   data-opaque={INVITATION.opaque ? '1' : ''}
   data-langue={lang}
+  data-ko={i.erreur}
+  data-copie={i.copie}
+  data-partage-titre={i.partageTitre}
+  data-partage-texte={i.partageTexte}
+  data-partage-lien={lienPartage}
+  data-etape={i.etape}
 >
   <div
     class="invit"
     role="dialog"
     aria-modal="true"
-    aria-labelledby="invit-titre"
+    aria-label={cartes[0].titre}
     tabindex="-1"
     data-invit
   >
-    <canvas class="invit__relief" aria-hidden="true" data-invit-relief></canvas>
-
-    <div class="invit__barre">
-      <p class="invit__marque">{t.common.brand}</p>
-      <button class="invit__fermer" type="button" aria-label={i.fermer} data-invit-fermer>
-        <span aria-hidden="true">&times;</span>
-      </button>
+    <div class="invit__bar">
+      <img
+        class="invit__logo"
+        src={asset('brand/yunma-logo.svg')}
+        alt={t.common.brand}
+        width="430"
+        height="648"
+      />
+      <div class="invit__outils">
+        <button class="invit__icone" type="button" data-invit-partage>
+          <svg viewBox="0 0 22 22" aria-hidden="true" fill="none">
+            <path
+              d="M15.5 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM6.5 13.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM15.5 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM8.7 12.3l4.6 2.4M13.3 7.3 8.7 9.7"
+              stroke="currentColor"
+              stroke-width="1.3"
+              stroke-linecap="round"></path>
+          </svg>
+          <span class="invit__iconeMot">{i.partager}</span>
+        </button>
+        <button class="invit__icone" type="button" aria-label={i.fermer} data-invit-fermer>
+          <svg viewBox="0 0 22 22" aria-hidden="true"
+            ><path d="M4 4l14 14M18 4L4 18" stroke="currentColor" stroke-width="1.3"></path></svg
+          >
+        </button>
+      </div>
     </div>
 
-    <div class="invit__corps">
-      <div data-invit-vue="demande">
-        <p class="label invit__sur">{i.sur}</p>
-        <h2 class="invit__titre" id="invit-titre">{i.titre}</h2>
-
-        <ul class="invit__etapes">
-          {
-            i.etapes.map((e) => (
-              <li>
-                <span class="invit__alt">{e.alt}</span>
-                <span>{e.texte}</span>
-              </li>
-            ))
-          }
-        </ul>
-
-        <p class="invit__texte">{i.texte}</p>
-
+    <div class="invit__scene">
+      <div class="invit__pile" data-invit-pile>
         {
-          enLigne ? (
-            <form class="invit__form" data-invit-form>
-              <label class="visually-hidden" for="invit-mail">
-                {i.champLabel}
-              </label>
-              <input
-                class="invit__champ"
-                id="invit-mail"
-                name="email"
-                type="email"
-                required
-                autocomplete="email"
-                placeholder={i.placeholder}
+          cartes.map((c, n) => (
+            <article class="invit__carte" data-carte={n}>
+              <Photo
+                name={PHOTOS[n]}
+                lang={lang}
+                class="invit__photo"
+                sizes="(max-width: 30rem) 92vw, 26rem"
               />
-              <button class="btn invit__envoi" type="submit">
-                {i.cta}
-              </button>
-            </form>
-          ) : (
-            <p class="invit__form">
-              <a class="btn invit__envoi" href={lienMail}>
-                {i.cta}
-              </a>
-            </p>
-          )
+              <div class="invit__voile" />
+              <div class="invit__mot">
+                {n === dernier ? (
+                  <>
+                    <div data-invit-vue="demande">
+                      <p class="label invit__sur">{c.sur}</p>
+                      <h2 class="invit__titre">{c.titre}</h2>
+                      <p class="invit__texte">{c.texte}</p>
+                      {enLigne ? (
+                        <form class="invit__form" data-invit-form>
+                          <label class="visually-hidden" for="invit-mail">
+                            {i.champLabel}
+                          </label>
+                          <input
+                            class="invit__champ"
+                            id="invit-mail"
+                            name="email"
+                            type="email"
+                            required
+                            autocomplete="email"
+                            placeholder={i.placeholder}
+                          />
+                          <button class="btn invit__envoi" type="submit">
+                            {i.cta}
+                          </button>
+                        </form>
+                      ) : (
+                        <p class="invit__form">
+                          <a class="btn invit__envoi" href={lienMail}>
+                            {i.cta}
+                          </a>
+                        </p>
+                      )}
+                      <p class="invit__note" data-invit-reponse>
+                        {i.note}
+                      </p>
+                    </div>
+
+                    <div data-invit-vue="merci" hidden>
+                      <p class="label invit__sur">{i.confirmeSur}</p>
+                      <h2 class="invit__titre">{i.confirmeTitre}</h2>
+                      <p class="invit__texte">{i.confirmeTexte}</p>
+                      <div class="invit__actions">
+                        <button class="btn invit__envoi" type="button" data-invit-partage>
+                          {i.partager}
+                        </button>
+                        <a
+                          class="invit__lien"
+                          href={SITE.social.instagram}
+                          target="_blank"
+                          rel="noopener"
+                        >
+                          {i.insta} <span aria-hidden="true">→</span>
+                        </a>
+                      </div>
+                      <p class="invit__note" data-invit-copie>{i.copier}</p>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p class="label invit__sur">{c.sur}</p>
+                    <h2 class="invit__titre">{c.titre}</h2>
+                    <p class="invit__texte">{c.texte}</p>
+                  </>
+                )}
+              </div>
+            </article>
+          ))
         }
-
-        <p class="invit__note" data-invit-reponse>{i.note}</p>
-
-        <div class="invit__pied">
-          <a class="invit__insta" href={SITE.social.instagram} target="_blank" rel="noopener">
-            <span>{i.insta}</span> <span aria-hidden="true">→</span>
-          </a>
-          <button class="invit__passe" type="button" data-invit-fermer>{i.entrer}</button>
-        </div>
       </div>
+    </div>
 
-      <div data-invit-vue="merci" hidden>
-        <p class="invit__coche" aria-hidden="true">✓</p>
-        <p class="label invit__sur">{i.confirmeSur}</p>
-        <h2 class="invit__titre">{i.confirmeTitre}</h2>
-        <p class="invit__texte">{i.confirmeTexte}</p>
-        <div class="invit__pied">
-          <a class="invit__insta" href={SITE.social.instagram} target="_blank" rel="noopener">
-            <span>{i.confirmeInsta}</span> <span aria-hidden="true">→</span>
-          </a>
-          <button class="invit__passe" type="button" data-invit-fermer>{i.entrer}</button>
-        </div>
+    <div class="invit__sous">
+      <div class="invit__points" data-invit-points role="tablist" aria-label={i.etape}>
+        {
+          cartes.map((c, n) => (
+            <button class="invit__point" type="button" data-point={n} aria-label={c.titre} />
+          ))
+        }
       </div>
+      <p class="invit__glisse" data-invit-glisse>{i.glissez}</p>
     </div>
   </div>
 </template>
-
-{/* Les textes des deux réponses voyagent par des attributs : le script les
-    pose sans avoir à connaître la langue de la page. */}
-<span hidden data-invit-messages data-ok={i.confirmeSur} data-ko={i.erreur}></span>
 
 <style is:global>
   /* Le panneau est recopié dans le corps de la page, hors de ce composant :
@@ -141,107 +211,170 @@ const lienMail = `mailto:${SITE.email}?subject=${encodeURIComponent(i.sujet)}`;
     z-index: 200;
     display: flex;
     flex-direction: column;
-    background: var(--ink);
-    color: var(--paper);
-    overflow: hidden auto;
-    isolation: isolate;
+    /* Le site reste là, derrière, flou : on n'a pas quitté Yunma, on a reçu
+       quelque chose par-dessus. Le voile beige est celui du papier du site. */
+    background: rgba(239, 235, 226, 0.82);
+    backdrop-filter: blur(16px) saturate(1.05);
+    -webkit-backdrop-filter: blur(16px) saturate(1.05);
+    color: var(--ink);
     opacity: 0;
-    transition: opacity 0.5s ease;
+    transition: opacity 0.45s ease;
   }
 
   .invit.is-open {
     opacity: 1;
   }
 
-  .invit__relief {
+  /* Sans flou possible (vieux navigateurs), le voile se referme : mieux vaut
+     un fond franc qu'un site illisible derrière un panneau transparent. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .invit {
+      background: var(--paper);
+    }
+  }
+
+  .invit__bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px max(16px, env(safe-area-inset-right, 0px)) 6px
+      max(16px, env(safe-area-inset-left, 0px));
+  }
+
+  .invit__logo {
+    width: auto;
+    height: 34px;
+    display: block;
+  }
+
+  .invit__outils {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .invit__icone {
+    appearance: none;
+    background: none;
+    border: 0;
+    color: var(--ink);
+    cursor: pointer;
+    padding: 9px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font: inherit;
+    font-size: 0.78rem;
+    opacity: 0.68;
+    transition: opacity 0.2s;
+  }
+
+  .invit__icone svg {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+  }
+
+  .invit__icone:hover,
+  .invit__icone:focus-visible {
+    opacity: 1;
+  }
+
+  .invit__iconeMot {
+    display: none;
+  }
+
+  @media (min-width: 30rem) {
+    .invit__iconeMot {
+      display: inline;
+    }
+  }
+
+  /* La scène : elle prend ce qui reste, et la pile se centre dedans. */
+  .invit__scene {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px max(14px, env(safe-area-inset-left, 0px)) 6px
+      max(14px, env(safe-area-inset-right, 0px));
+  }
+
+  .invit__pile {
+    position: relative;
+    width: min(100%, 26rem);
+    height: min(100%, 34rem);
+  }
+
+  .invit__carte {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow:
+      0 18px 40px rgba(33, 33, 33, 0.22),
+      0 2px 6px rgba(33, 33, 33, 0.12);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    will-change: transform;
+  }
+
+  .invit__carte[hidden] {
+    display: none;
+  }
+
+  /* La carte du dessus se prend à la main ; celles du dessous ne se touchent
+     pas, sans quoi un doigt un peu bas attraperait la mauvaise. */
+  .invit__carte:not([data-dessus]) {
+    pointer-events: none;
+  }
+
+  .invit__photo {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    opacity: 0.5;
-    z-index: 0;
+    object-fit: cover;
     pointer-events: none;
   }
 
-  /* La lueur de rouille au-dessus du relief : elle donne le point du jour sur
-     la montagne, et détache le titre du dessin. */
-  .invit::after {
-    content: '';
+  /* Le voile : le texte doit se lire sur n'importe quelle photographie, y
+     compris une crête en plein soleil. */
+  .invit__voile {
     position: absolute;
     inset: 0;
-    z-index: 1;
     pointer-events: none;
-    background: radial-gradient(120% 80% at 50% 0%, rgba(185, 95, 44, 0.26), transparent 62%);
+    background: linear-gradient(
+      to top,
+      rgba(20, 18, 16, 0.92) 0%,
+      rgba(20, 18, 16, 0.78) 26%,
+      rgba(20, 18, 16, 0.22) 58%,
+      rgba(20, 18, 16, 0.08) 100%
+    );
   }
 
-  .invit__barre,
-  .invit__corps {
+  .invit__mot {
     position: relative;
-    z-index: 2;
-  }
-
-  .invit__barre {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: clamp(14px, 2.4vw, 26px) clamp(16px, 3vw, 32px) 0;
-    flex: 0 0 auto;
-  }
-
-  .invit__marque {
-    margin: 0;
-    font-weight: var(--w-semi);
-    letter-spacing: 0.2em;
-    font-size: 11px;
-    text-transform: uppercase;
-    opacity: 0.85;
-  }
-
-  .invit__fermer {
-    appearance: none;
-    background: none;
-    border: 0;
-    color: inherit;
-    opacity: 0.55;
-    font-size: 22px;
-    line-height: 1;
-    padding: 8px;
-    cursor: pointer;
-    border-radius: 4px;
-    transition: opacity 0.2s;
-  }
-
-  .invit__fermer:hover,
-  .invit__fermer:focus-visible {
-    opacity: 1;
-  }
-
-  .invit__corps {
-    flex: 1;
     display: flex;
     flex-direction: column;
-    /* Sur un téléphone, le texte descend : le relief occupe le haut, et le
-       bouton tombe sous le pouce plutôt qu'au milieu de l'écran. */
-    justify-content: flex-end;
-    padding: clamp(18px, 3vw, 40px) max(16px, env(safe-area-inset-left, 0px))
-      clamp(22px, 4vw, 48px) max(16px, env(safe-area-inset-right, 0px));
+    gap: 10px;
+    padding: 22px clamp(18px, 5vw, 26px) clamp(20px, 5vw, 26px);
   }
 
-  @media (min-width: 46rem) {
-    .invit__corps {
-      justify-content: center;
-      padding-left: clamp(32px, 6vw, 96px);
-      padding-right: clamp(32px, 6vw, 96px);
-    }
-  }
-
-  .invit__corps > div {
+  .invit__mot > [data-invit-vue] {
     display: flex;
     flex-direction: column;
-    gap: clamp(14px, 1.6vw, 20px);
-    width: 100%;
-    max-width: 62rem;
-    margin: 0 auto;
+    gap: 10px;
   }
 
   .invit__sur {
@@ -253,61 +386,39 @@ const lienMail = `mailto:${SITE.email}?subject=${encodeURIComponent(i.sujet)}`;
     margin: 0;
     font-family: var(--font-titre);
     font-weight: var(--w-semi);
-    letter-spacing: -0.025em;
-    line-height: 1.02;
-    font-size: clamp(2rem, 1.3rem + 3.4vw, 4rem);
+    letter-spacing: -0.022em;
+    line-height: 1.04;
+    font-size: clamp(1.7rem, 1.3rem + 1.9vw, 2.3rem);
     text-wrap: balance;
-    max-width: 14ch;
-  }
-
-  .invit__etapes {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    max-width: 30rem;
-  }
-
-  .invit__etapes li {
-    display: flex;
-    gap: 12px;
-    align-items: baseline;
-    padding: 10px 0;
-    font-size: clamp(0.9rem, 0.84rem + 0.3vw, 1.05rem);
-    border-top: 1px solid rgba(239, 235, 226, 0.17);
-  }
-
-  .invit__etapes li:last-child {
-    border-bottom: 1px solid rgba(239, 235, 226, 0.17);
-  }
-
-  .invit__alt {
-    flex: 0 0 auto;
-    min-width: 5.6em;
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    color: var(--accent-clair);
-    font-variant-numeric: tabular-nums;
+    color: var(--paper);
   }
 
   .invit__texte {
     margin: 0;
-    max-width: 36ch;
-    font-size: clamp(0.92rem, 0.86rem + 0.35vw, 1.1rem);
+    font-size: 0.92rem;
     line-height: 1.45;
-    color: rgba(239, 235, 226, 0.9);
+    color: rgba(239, 235, 226, 0.88);
+    max-width: 32ch;
   }
 
   .invit__form {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin: 0;
-    max-width: 34rem;
+    margin: 4px 0 0;
   }
 
-  @media (min-width: 34rem) {
+  @media (min-width: 26rem) {
     .invit__form {
       flex-direction: row;
+    }
+
+    /* Dans la charte, un bouton prend la largeur de son conteneur. Seul,
+       c'est ce qu'on veut. À côté d'un champ, non — il ne laisserait pas la
+       place d'écrire une adresse. */
+    .invit__champ ~ .invit__envoi {
+      width: auto;
+      flex: 0 0 auto;
     }
   }
 
@@ -320,115 +431,116 @@ const lienMail = `mailto:${SITE.email}?subject=${encodeURIComponent(i.sujet)}`;
     background: var(--white);
     border: 1px solid rgba(33, 33, 33, 0.2);
     border-radius: 3px;
-    padding: 12px 13px;
+    padding: 11px 12px;
   }
 
   .invit__champ::placeholder {
     color: #8a8278;
   }
 
-  .invit__envoi {
-    white-space: nowrap;
-  }
-
-  /* Dans la charte, un bouton prend la largeur de son conteneur. Seul, c'est
-     ce qu'on veut : l'appel est large, il se voit. À côté d'un champ, non —
-     il reprendrait la moitié du rang et ne laisserait pas la place d'écrire
-     une adresse. */
-  @media (min-width: 34rem) {
-    .invit__champ ~ .invit__envoi {
-      width: auto;
-      flex: 0 0 auto;
-    }
-  }
-
   .invit__note {
     margin: 0;
-    font-size: 0.72rem;
-    color: rgba(239, 235, 226, 0.6);
+    font-size: 0.7rem;
+    line-height: 1.4;
+    color: rgba(239, 235, 226, 0.62);
   }
 
   .invit__note[data-erreur] {
     color: var(--accent-clair);
   }
 
-  .invit__coche {
-    margin: 0;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    border: 1.5px solid var(--accent-clair);
-    display: grid;
-    place-items: center;
-    color: var(--accent-clair);
-    font-size: 1rem;
-  }
-
-  .invit__pied {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 4px;
-    padding-top: 14px;
-    border-top: 1px solid rgba(239, 235, 226, 0.14);
-    max-width: 46rem;
-  }
-
-  @media (min-width: 34rem) {
-    .invit__pied {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-  }
-
-  .invit__insta {
-    color: inherit;
-    text-decoration: none;
-    font-size: 0.85rem;
-  }
-
-  .invit__insta span:first-child {
-    border-bottom: 1px solid rgba(239, 235, 226, 0.4);
-    padding-bottom: 1px;
-  }
-
-  .invit__insta:hover span:first-child,
-  .invit__insta:focus-visible span:first-child {
-    border-bottom-color: var(--accent-clair);
-  }
-
-  .invit__passe {
-    background: none;
-    border: 0;
-    color: rgba(239, 235, 226, 0.55);
-    font: inherit;
-    font-size: 0.8rem;
+  [data-invit-copie] {
     cursor: pointer;
-    padding: 0;
-    text-align: left;
     text-decoration: underline;
     text-underline-offset: 3px;
+    align-self: flex-start;
   }
 
-  .invit__passe:hover,
-  .invit__passe:focus-visible {
+  .invit__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 2px;
+  }
+
+  .invit__lien {
     color: var(--paper);
+    font-size: 0.85rem;
+    text-decoration: none;
   }
 
-  /* Le panneau prend le focus à l'ouverture pour que le lecteur d'écran
-     l'annonce, mais il n'est pas un bouton : pas d'anneau sur lui. */
+  .invit__lien:hover,
+  .invit__lien:focus-visible {
+    color: var(--accent-clair);
+  }
+
+  /* Le bas : où l'on en est, et comment avancer. */
+  .invit__sous {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px max(16px, env(safe-area-inset-left, 0px))
+      max(14px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  .invit__points {
+    display: flex;
+    gap: 7px;
+  }
+
+  .invit__point {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(33, 33, 33, 0.22);
+    cursor: pointer;
+    transition:
+      background 0.3s,
+      transform 0.3s;
+  }
+
+  .invit__point[data-ici] {
+    background: var(--accent);
+    transform: scale(1.3);
+  }
+
+  .invit__point[data-vu] {
+    background: rgba(185, 95, 44, 0.45);
+  }
+
+  .invit__glisse {
+    margin: 0;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(33, 33, 33, 0.45);
+    transition: opacity 0.4s;
+  }
+
+  .invit__glisse[hidden] {
+    display: block;
+    opacity: 0;
+    pointer-events: none;
+  }
+
   .invit:focus {
     outline: none;
   }
 
   .invit :focus-visible {
-    outline: 2px solid var(--accent-clair);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .invit {
+    .invit,
+    .invit__carte,
+    .invit__point {
       transition: none;
     }
   }
@@ -463,45 +575,6 @@ const lienMail = `mailto:${SITE.email}?subject=${encodeURIComponent(i.sujet)}`;
     }
   };
 
-  /* Le relief : des crêtes tirées au trait, comme un relevé d'altitude. */
-  const relief = (cv: HTMLCanvasElement) => {
-    const dessiner = () => {
-      const r = cv.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      const d = Math.min(2, window.devicePixelRatio || 1);
-      cv.width = Math.round(r.width * d);
-      cv.height = Math.round(r.height * d);
-      const g = cv.getContext('2d');
-      if (!g) return;
-      g.scale(d, d);
-      g.lineWidth = 1;
-      const n = 17;
-      for (let i = 0; i < n; i++) {
-        const u = i / (n - 1);
-        const base = r.height * (0.22 + u * 0.84);
-        g.beginPath();
-        for (let x = 0; x <= r.width; x += 3) {
-          const t = x / r.width;
-          /* Une montagne n'ondule pas d'un bout à l'autre : elle a des crêtes
-             à des endroits et s'aplatit entre. L'enveloppe donne ce relief-là,
-             que des sinus seuls rendaient en vaguelettes de papier peint. */
-          const env = 0.3 + 0.7 * Math.abs(Math.sin(t * 2.1 + i * 0.31));
-          const y =
-            base -
-            env * Math.sin(t * 3.1 + i * 0.42) * r.height * 0.13 * (1 - u * 0.45) -
-            Math.sin(t * 7.3 - i * 0.27) * r.height * 0.042 -
-            Math.sin(t * 13.7 + i * 0.9) * r.height * 0.013;
-          if (x) g.lineTo(x, y);
-          else g.moveTo(x, y);
-        }
-        g.strokeStyle = `rgba(239,235,226,${(0.07 + (1 - u) * 0.14).toFixed(3)})`;
-        g.stroke();
-      }
-    };
-    dessiner();
-    new ResizeObserver(dessiner).observe(cv);
-  };
-
   let ouvert: HTMLElement | null = null;
   let rendre: HTMLElement | null = null;
 
@@ -513,14 +586,195 @@ const lienMail = `mailto:${SITE.email}?subject=${encodeURIComponent(i.sujet)}`;
     document.body.classList.remove('is-locked');
     rendre?.focus?.();
     rendre = null;
-    window.setTimeout(() => el.remove(), 520);
+    window.setTimeout(() => el.remove(), 480);
   };
 
+  /* ------------------------------------------------------------------ *
+   * La pile de cartes
+   * ------------------------------------------------------------------ */
+  const pile = (panneau: HTMLElement, modele: HTMLTemplateElement) => {
+    const cartes = [...panneau.querySelectorAll<HTMLElement>('[data-carte]')];
+    const points = [...panneau.querySelectorAll<HTMLElement>('[data-point]')];
+    const glisse = panneau.querySelector<HTMLElement>('[data-invit-glisse]');
+    const bouge = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let ici = 0;
+    let vus = 0;
+
+    const poser = (anime = true) => {
+      cartes.forEach((c, n) => {
+        const k = n - ici;
+        /* Trois cartes au plus à l'écran : au-delà, on ne voit rien et l'on
+           paierait un rendu pour rien. */
+        c.hidden = k < 0 || k > 2;
+        c.toggleAttribute('data-dessus', k === 0);
+        c.style.transition = anime && bouge ? 'transform .42s cubic-bezier(.2,.8,.3,1), opacity .3s' : '';
+        c.style.transform = `translate3d(0, ${k * 13}px, 0) scale(${1 - k * 0.035})`;
+        c.style.opacity = '1';
+        c.style.zIndex = String(cartes.length - k);
+      });
+      points.forEach((p, n) => {
+        p.toggleAttribute('data-ici', n === ici);
+        p.toggleAttribute('data-vu', n < ici);
+      });
+      if (glisse) glisse.hidden = vus > 0 || ici > 0;
+      const titre = cartes[ici]?.querySelector('.invit__titre')?.textContent?.trim();
+      if (titre) panneau.setAttribute('aria-label', titre);
+    };
+
+    const aller = (n: number) => {
+      const borne = Math.max(0, Math.min(cartes.length - 1, n));
+      if (borne === ici) {
+        poser();
+        return;
+      }
+      vus++;
+      ici = borne;
+      poser();
+    };
+
+    points.forEach((p, n) => p.addEventListener('click', () => aller(n)));
+
+    /* Le glissé. Vers la gauche on avance, vers la droite on revient : c'est
+       le sens de lecture, et l'on retrouve ce qu'on vient de quitter là où on
+       l'a laissé. Au bout, la carte revient d'elle-même — rien ne se perd. */
+    let saisi = false;
+    let x0 = 0;
+    let y0 = 0;
+    let dx = 0;
+    let bouton = false;
+
+    const haut = () => cartes[ici];
+
+    panneau.addEventListener(
+      'pointerdown',
+      (e) => {
+        const c = haut();
+        if (!c || !c.contains(e.target as Node)) return;
+        /* Un doigt posé sur le champ, un bouton ou un lien appartient à ce
+           qu'il touche, pas à la carte. */
+        bouton = !!(e.target as HTMLElement).closest('input,button,a,label,form');
+        if (bouton) return;
+        saisi = true;
+        x0 = e.clientX;
+        y0 = e.clientY;
+        dx = 0;
+        c.setPointerCapture?.(e.pointerId);
+        c.style.transition = '';
+      },
+      true
+    );
+
+    panneau.addEventListener('pointermove', (e) => {
+      if (!saisi) return;
+      const c = haut();
+      if (!c) return;
+      dx = e.clientX - x0;
+      const dy = e.clientY - y0;
+      /* Un geste nettement vertical n'est pas un glissé de carte : on le rend
+         à la page, qui peut avoir à faire défiler le texte. */
+      if (Math.abs(dy) > Math.abs(dx) * 1.6 && Math.abs(dy) > 18) {
+        saisi = false;
+        c.style.transition = 'transform .3s';
+        c.style.transform = `translate3d(0,0,0) scale(1)`;
+        return;
+      }
+      c.style.transform = `translate3d(${dx}px, 0, 0) rotate(${dx / 26}deg)`;
+    });
+
+    const lacher = (e: PointerEvent) => {
+      if (!saisi) return;
+      saisi = false;
+      const c = haut();
+      if (!c) return;
+      const seuil = Math.min(90, c.offsetWidth * 0.26);
+      if (Math.abs(dx) < 6) {
+        /* Une tape, pas un glissé : on avance, comme on tourne une page. */
+        poser();
+        if (!bouton && ici < cartes.length - 1) aller(ici + 1);
+        return;
+      }
+      if (Math.abs(dx) < seuil) {
+        poser();
+        return;
+      }
+      const versLaGauche = dx < 0;
+      const suivant = versLaGauche ? ici + 1 : ici - 1;
+      if (suivant < 0 || suivant > cartes.length - 1) {
+        poser();
+        return;
+      }
+      if (bouge) {
+        c.style.transition = 'transform .32s ease-out, opacity .32s';
+        c.style.transform = `translate3d(${versLaGauche ? -140 : 140}%, 0, 0) rotate(${versLaGauche ? -16 : 16}deg)`;
+        c.style.opacity = '0';
+        window.setTimeout(() => aller(suivant), 180);
+      } else {
+        aller(suivant);
+      }
+      void e;
+    };
+
+    panneau.addEventListener('pointerup', lacher);
+    panneau.addEventListener('pointercancel', lacher);
+
+    panneau.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        aller(ici - 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        aller(ici + 1);
+      }
+    });
+
+    poser(false);
+    void modele;
+    return { aller, derniere: () => cartes.length - 1 };
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Partager, s'inscrire
+   * ------------------------------------------------------------------ */
   const brancher = (panneau: HTMLElement, modele: HTMLTemplateElement) => {
-    const messages = document.querySelector<HTMLElement>('[data-invit-messages]');
+    const d = modele.dataset;
 
     panneau.querySelectorAll<HTMLElement>('[data-invit-fermer]').forEach((b) => {
       b.addEventListener('click', fermer);
+    });
+
+    const copie = panneau.querySelector<HTMLElement>('[data-invit-copie]');
+    const copier = async () => {
+      try {
+        await navigator.clipboard.writeText(d.partageLien ?? '');
+        if (copie) copie.textContent = d.copie ?? '';
+      } catch {
+        /* Refusé : on ne ment pas, on laisse l'intitulé d'origine. */
+      }
+    };
+    copie?.addEventListener('click', copier);
+
+    /* Partager : le téléphone sait le faire mieux que nous — il propose
+       Instagram, WhatsApp, les messages, tout ce que la personne a installé.
+       Sur un ordinateur, il n'y a rien de tel : on copie le lien. */
+    const partager = async () => {
+      const donnees = {
+        title: d.partageTitre ?? '',
+        text: d.partageTexte ?? '',
+        url: d.partageLien ?? '',
+      };
+      if (navigator.share) {
+        try {
+          await navigator.share(donnees);
+          return;
+        } catch {
+          /* Partage refermé par la personne : rien à signaler. */
+          return;
+        }
+      }
+      await copier();
+    };
+    panneau.querySelectorAll<HTMLElement>('[data-invit-partage]').forEach((b) => {
+      b.addEventListener('click', partager);
     });
 
     const form = panneau.querySelector<HTMLFormElement>('[data-invit-form]');
@@ -536,29 +790,24 @@ const lienMail = `mailto:${SITE.email}?subject=${encodeURIComponent(i.sujet)}`;
           return;
         }
         if (bouton) bouton.disabled = true;
-        const url = modele.dataset.url!;
-        const opaque = modele.dataset.opaque === '1';
         try {
-          if (opaque) {
+          if (d.opaque === '1') {
             /* Service tiers : il ne répond pas aux pages d'un autre domaine.
                On envoie sans pouvoir lire la réponse, et c'est son courriel de
                confirmation qui fait foi — c'est le double consentement. */
-            await fetch(url, {
+            await fetch(d.url!, {
               method: 'POST',
               mode: 'no-cors',
-              body: new URLSearchParams({
-                EMAIL: champ.value,
-                LANGUE: modele.dataset.langue ?? 'fr',
-              }),
+              body: new URLSearchParams({ EMAIL: champ.value, LANGUE: d.langue ?? 'fr' }),
             });
           } else {
-            const res = await fetch(url, {
+            const res = await fetch(d.url!, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 email: champ.value,
-                langue: modele.dataset.langue,
-                invitation: modele.dataset.code,
+                langue: d.langue,
+                invitation: d.code,
               }),
             });
             if (!res.ok) throw new Error(String(res.status));
@@ -566,10 +815,10 @@ const lienMail = `mailto:${SITE.email}?subject=${encodeURIComponent(i.sujet)}`;
           panneau.querySelector<HTMLElement>('[data-invit-vue="demande"]')!.hidden = true;
           const merci = panneau.querySelector<HTMLElement>('[data-invit-vue="merci"]')!;
           merci.hidden = false;
-          merci.querySelector<HTMLElement>('a,button')?.focus();
+          merci.querySelector<HTMLElement>('button,a')?.focus();
         } catch {
-          if (reponse && messages) {
-            reponse.textContent = messages.dataset.ko ?? '';
+          if (reponse) {
+            reponse.textContent = d.ko ?? '';
             reponse.setAttribute('data-erreur', '');
           }
           if (bouton) bouton.disabled = false;
@@ -587,7 +836,7 @@ const lienMail = `mailto:${SITE.email}?subject=${encodeURIComponent(i.sujet)}`;
       }
       if (e.key !== 'Tab') return;
       const prenables = [
-        ...panneau.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input,[tabindex]'),
+        ...panneau.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input'),
       ].filter((el) => !el.closest('[hidden]') && el.offsetParent !== null);
       if (!prenables.length) return;
       const premier = prenables[0];
@@ -624,16 +873,15 @@ const lienMail = `mailto:${SITE.email}?subject=${encodeURIComponent(i.sujet)}`;
     document.body.classList.add('is-locked');
     ouvert = panneau;
 
-    const cv = panneau.querySelector<HTMLCanvasElement>('[data-invit-relief]');
-    if (cv) relief(cv);
     brancher(panneau, modele);
+    pile(panneau, modele);
 
     requestAnimationFrame(() => {
       panneau.classList.add('is-open');
       /* Le panneau lui-même, et non le premier bouton : celui-ci est la croix
          de fermeture, et lui donner l'anneau de focus revient à proposer de
          partir avant d'avoir lu. Le lecteur d'écran annonce alors le dialogue
-         et son titre, ce qui est exactement ce qu'il faut. */
+         et le titre de la carte, ce qui est exactement ce qu'il faut. */
       panneau.focus();
     });
 

@@ -85,13 +85,20 @@ try {
     const i = textes[lang].invitation;
     check(`${lang} — le panneau dort dans un template`, /<template[^>]*data-invitation/.test(page));
     check(
-      `${lang} — son titre ne se lit pas dans la page`,
-      contient(horsModele(page), i.titre),
+      `${lang} — le titre de la première carte ne se lit pas dans la page`,
+      contient(horsModele(page), i.cartes[0].titre),
       false
     );
     check(
-      `${lang} — ni son appel à s’inscrire`,
-      contient(horsModele(page), i.texte),
+      `${lang} — ni celui de la dernière, qui porte la demande`,
+      contient(horsModele(page), i.cartes[4].titre),
+      false
+    );
+    /* Les photographies des cartes ne doivent pas non plus se charger chez un
+       visiteur ordinaire : dans un template, aucune image n'est demandée. */
+    check(
+      `${lang} — et aucune image de carte n’est chargée`,
+      /<img[^>]*invit__photo/.test(horsModele(page)),
       false
     );
     /* Hors du template : c'est là qu'il ne doit rien y avoir. Le dessin est
@@ -186,12 +193,26 @@ try {
       check(
         'il porte le titre du voyage',
         await page.evaluate(() => document.querySelector('.invit__titre').textContent.trim()),
-        textes.fr.invitation.titre
+        textes.fr.invitation.cartes[0].titre
       );
       check(
-        'les trois étapes sont dites',
-        await page.evaluate(() => document.querySelectorAll('.invit__etapes li').length),
-        3
+        'la pile porte ses cinq cartes',
+        await page.evaluate(() => document.querySelectorAll('[data-carte]').length),
+        5
+      );
+      check(
+        'et c’est la première qui est sur le dessus',
+        await page.evaluate(() => document.querySelector('[data-carte][data-dessus]')?.dataset.carte),
+        '0'
+      );
+      /* Le lien qu'on partage ouvre le voyage chez celui qui le reçoit, et
+         non la page d'accueil : c'est tout l'objet du partage. */
+      check(
+        'le lien de partage rouvre le voyage',
+        await page.evaluate(() =>
+          document.querySelector('template[data-invitation]').dataset.partageLien
+        ),
+        `https://yunma.fr/?invitation=${CODE}`
       );
       check(
         'le corps est verrouillé derrière',
@@ -249,13 +270,63 @@ try {
       );
 
       const bouton = await page.evaluate(() => {
-        const b = [...document.querySelectorAll('.invit__passe')].find((x) => x.offsetParent !== null);
+        const b = [...document.querySelectorAll('[data-invit-fermer]')].find(
+          (x) => x.offsetParent !== null
+        );
         if (b) b.click();
         return !!b;
       });
-      check('« entrer sur le site » le referme', bouton);
+      check('la croix le referme', bouton);
       await page.waitForTimeout(700);
       check('et le site est là derrière', await visible(page), false);
+      await ctx.close();
+    }
+
+    titre('On avance dans le voyage, et l’on peut revenir');
+    {
+      const ctx = await nav.newContext();
+      const { page, bruit } = await ouvrir(ctx, `/fr/?invitation=${CODE}`);
+      await page.waitForSelector('.invit.is-open', { timeout: 5000 });
+      const dessus = () =>
+        page.evaluate(() => document.querySelector('[data-carte][data-dessus]')?.dataset.carte);
+
+      /* Le clavier, parce que tout le monde n'a pas de doigt sur un écran —
+         et parce qu'un essai au clavier ne dépend pas de la physique du
+         glissé, qui elle se vérifie à l'œil. */
+      await page.keyboard.press('ArrowRight');
+      await page.waitForTimeout(500);
+      check('la flèche droite tourne la carte', await dessus(), '1');
+      await page.keyboard.press('ArrowLeft');
+      await page.waitForTimeout(500);
+      check('la flèche gauche revient dessus', await dessus(), '0');
+
+      /* Les points ne sont pas qu'un décor : ils mènent où ils montrent. */
+      await page.evaluate(() => document.querySelector('[data-point="3"]').click());
+      await page.waitForTimeout(500);
+      check('un point mène à sa carte', await dessus(), '3');
+
+      /* Le glissé lui-même : un doigt qui part vers la gauche avance. */
+      const boite = await page.evaluate(() => {
+        const c = document.querySelector('[data-carte][data-dessus]').getBoundingClientRect();
+        return { x: Math.round(c.x + c.width / 2), y: Math.round(c.y + c.height * 0.35) };
+      });
+      await page.mouse.move(boite.x, boite.y);
+      await page.mouse.down();
+      await page.mouse.move(boite.x - 160, boite.y, { steps: 12 });
+      await page.mouse.up();
+      await page.waitForTimeout(700);
+      check('un glissé vers la gauche avance', await dessus(), '4');
+
+      /* Au bout, la carte revient d'elle-même : rien ne se perd, et l'on ne
+         ferme pas le panneau par mégarde en glissant une fois de trop. */
+      await page.mouse.move(boite.x, boite.y);
+      await page.mouse.down();
+      await page.mouse.move(boite.x - 160, boite.y, { steps: 12 });
+      await page.mouse.up();
+      await page.waitForTimeout(700);
+      check('au bout, elle ne va pas plus loin', await dessus(), '4');
+      check('et le panneau est toujours là', await visible(page));
+      check(`aucune erreur (${bruit.length})`, bruit.length, 0);
       await ctx.close();
     }
 
@@ -267,7 +338,7 @@ try {
       check(
         `${lang} — le titre est dans la langue de la page`,
         await page.evaluate(() => document.querySelector('.invit__titre').textContent.trim()),
-        textes[lang].invitation.titre
+        textes[lang].invitation.cartes[0].titre
       );
       await ctx.close();
     }

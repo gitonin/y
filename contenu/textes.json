@@ -514,36 +514,53 @@
         "arreter": "Arrêter le survol"
       },
       "invitation": {
-        "sur": "Janvier 2027",
-        "titre": "On repart au Yunnan.",
-        "etapes": [
+        "fermer": "Fermer et voir le site",
+        "glissez": "Glissez pour suivre",
+        "etape": "Carte {n} sur {total}",
+        "suivant": "Carte suivante",
+        "precedent": "Carte précédente",
+        "cartes": [
           {
-            "alt": "1 100 m",
-            "texte": "Rencontrer les producteurs"
+            "sur": "Janvier 2027",
+            "titre": "On repart au Yunnan.",
+            "texte": "Six semaines pour rapporter la récolte 2027."
           },
           {
-            "alt": "1 500 m",
-            "texte": "Choisir les variétés"
+            "sur": "Pu’er",
+            "titre": "À la rencontre des producteurs.",
+            "texte": "Trois fermes, et ceux qui les font vivre."
           },
           {
-            "alt": "1 900 m",
-            "texte": "Rapporter la récolte"
+            "sur": "Xishuangbanna",
+            "titre": "Choisir les variétés.",
+            "texte": "On goûte sur place, parcelle par parcelle."
+          },
+          {
+            "sur": "1 500 mètres",
+            "titre": "Suivre la récolte.",
+            "texte": "Rouge, orange, verte — seule la mûre part avec nous."
+          },
+          {
+            "sur": "À notre retour",
+            "titre": "Goûtez les premiers lots.",
+            "texte": "Les étapes du voyage, puis l’invitation à la dégustation."
           }
         ],
-        "texte": "Inscrivez-vous pour goûter les premiers lots à notre retour.",
         "champLabel": "Votre adresse électronique",
         "placeholder": "votre adresse",
         "cta": "Être de la dégustation",
         "note": "Un message par étape du voyage. Rien d’autre, et une désinscription en un clic.",
         "sujet": "Je veux suivre le voyage au Yunnan",
-        "insta": "En attendant, suivez le périple",
-        "entrer": "Entrer sur le site",
-        "fermer": "Fermer",
+        "erreur": "L’enregistrement n’a pas abouti. Réessayez dans un instant, ou écrivez-nous.",
         "confirmeSur": "C’est noté",
         "confirmeTitre": "On vous écrit du Yunnan.",
-        "confirmeTexte": "Vous recevrez les étapes du voyage, puis l’invitation à la dégustation des premiers lots, à notre retour.",
-        "confirmeInsta": "Suivre le périple",
-        "erreur": "L’enregistrement n’a pas abouti. Réessayez dans un instant, ou écrivez-nous."
+        "confirmeTexte": "Aidez-nous à emmener du monde : un voyage se raconte mieux à plusieurs.",
+        "insta": "Suivre le périple",
+        "partager": "Partager le voyage",
+        "partageTitre": "Yunma repart au Yunnan",
+        "partageTexte": "Yunma repart au Yunnan pour la récolte 2027. Suivez le voyage.",
+        "copier": "Copier le lien",
+        "copie": "Lien copié"
       }
     },
     "en": {
@@ -1060,36 +1077,53 @@
         "arreter": "Stop the flight"
       },
       "invitation": {
-        "sur": "January 2027",
-        "titre": "We’re going back to Yunnan.",
-        "etapes": [
+        "fermer": "Close and see the site",
+        "glissez": "Swipe to follow",
+        "etape": "Card {n} of {total}",
+        "suivant": "Next card",
+        "precedent": "Previous card",
+        "cartes": [
           {
-            "alt": "1,100 m",
-            "texte": "Meet the growers"
+            "sur": "January 2027",
+            "titre": "We’re going back to Yunnan.",
+            "texte": "Six weeks to bring back the 2027 harvest."
           },
           {
-            "alt": "1,500 m",
-            "texte": "Choose the varieties"
+            "sur": "Pu’er",
+            "titre": "Meeting the growers.",
+            "texte": "Three farms, and the people who keep them going."
           },
           {
-            "alt": "1,900 m",
-            "texte": "Bring back the harvest"
+            "sur": "Xishuangbanna",
+            "titre": "Choosing the varieties.",
+            "texte": "We taste on the spot, plot by plot."
+          },
+          {
+            "sur": "1,500 metres",
+            "titre": "Following the harvest.",
+            "texte": "Red, orange, green — only the ripe ones travel with us."
+          },
+          {
+            "sur": "When we’re back",
+            "titre": "Taste the first lots.",
+            "texte": "Each leg of the journey, then the tasting invitation."
           }
         ],
-        "texte": "Join the list and taste the first lots when we return.",
         "champLabel": "Your email address",
         "placeholder": "your address",
         "cta": "Join the tasting",
         "note": "One message for each leg of the journey. Nothing else, and one click to leave.",
         "sujet": "I’d like to follow the journey to Yunnan",
-        "insta": "In the meantime, follow the journey",
-        "entrer": "Enter the site",
-        "fermer": "Close",
+        "erreur": "That didn’t go through. Try again in a moment, or write to us.",
         "confirmeSur": "You’re on the list",
         "confirmeTitre": "We’ll write to you from Yunnan.",
-        "confirmeTexte": "You’ll get each leg of the journey, then the invitation to taste the first lots once we’re back.",
-        "confirmeInsta": "Follow the journey",
-        "erreur": "That didn’t go through. Try again in a moment, or write to us."
+        "confirmeTexte": "Help us bring people along: a journey is better told together.",
+        "insta": "Follow the journey",
+        "partager": "Share the journey",
+        "partageTitre": "Yunma is going back to Yunnan",
+        "partageTexte": "Yunma is going back to Yunnan for the 2027 harvest. Follow the journey.",
+        "copier": "Copy the link",
+        "copie": "Link copied"
       }
     },
     "zh": {
@@ -1606,36 +1640,53 @@
         "arreter": "停止飞越"
       },
       "invitation": {
-        "sur": "2027 年 1 月",
-        "titre": "我们再赴云南。",
-        "etapes": [
+        "fermer": "关闭，查看网站",
+        "glissez": "滑动查看",
+        "etape": "第 {n} 张，共 {total} 张",
+        "suivant": "下一张",
+        "precedent": "上一张",
+        "cartes": [
           {
-            "alt": "1100 米",
-            "texte": "拜访咖啡农"
+            "sur": "2027 年 1 月",
+            "titre": "我们再赴云南。",
+            "texte": "六周时间，带回 2027 年的收成。"
           },
           {
-            "alt": "1500 米",
-            "texte": "挑选品种"
+            "sur": "普洱",
+            "titre": "去见种咖啡的人。",
+            "texte": "三座合作农场，和守着它们的人。"
           },
           {
-            "alt": "1900 米",
-            "texte": "带回当季的收成"
+            "sur": "西双版纳",
+            "titre": "挑选品种。",
+            "texte": "就地杯测，一块地一块地地选。"
+          },
+          {
+            "sur": "海拔 1500 米",
+            "titre": "跟着采收走。",
+            "texte": "红的、橙的、绿的——只有熟透的跟我们回家。"
+          },
+          {
+            "sur": "归来之时",
+            "titre": "第一批豆子，请您先尝。",
+            "texte": "旅程的每一站，以及品鉴邀请。"
           }
         ],
-        "texte": "留下邮箱，归来时第一批豆子请您先尝。",
         "champLabel": "您的电子邮箱",
         "placeholder": "您的邮箱",
         "cta": "参加品鉴",
         "note": "旅程每到一站，来信一封。仅此而已，随时可退订。",
         "sujet": "我想跟随云南之行",
-        "insta": "在此之前，关注我们的旅程",
-        "entrer": "进入网站",
-        "fermer": "关闭",
+        "erreur": "提交未成功。请稍后重试，或直接写信给我们。",
         "confirmeSur": "已记下",
         "confirmeTitre": "我们会从云南写信给您。",
-        "confirmeTexte": "您将收到旅程的每一站，归来后还有第一批豆子的品鉴邀请。",
-        "confirmeInsta": "关注旅程",
-        "erreur": "提交未成功。请稍后重试，或直接写信给我们。"
+        "confirmeTexte": "帮我们多带几个人同行：旅程人多才好讲。",
+        "insta": "关注旅程",
+        "partager": "分享这趟旅程",
+        "partageTitre": "云马再赴云南",
+        "partageTexte": "云马为 2027 年的收成再赴云南。欢迎跟随这趟旅程。",
+        "copier": "复制链接",
+        "copie": "链接已复制"
       }
     }
   },
