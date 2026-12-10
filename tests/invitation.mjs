@@ -261,17 +261,20 @@ try {
         await page.evaluate(() => window.localStorage.getItem('yunma.invitation.yunnan2027')),
         '1'
       );
-      /* L'adresse se demande dès la première carte, pour ceux qui ne liront
-         pas la suite, et encore à la dernière, pour ceux qui l'auront lue. */
+      /* La couverture ne demande rien : elle donne envie. L'adresse se
+         demande dès la carte suivante, pour ceux qui ne liront pas la suite,
+         et encore à la dernière, pour ceux qui l'auront lue. */
       check(
-        'l’adresse se demande dès la première carte',
-        await page.evaluate(() => {
-          const c = document.querySelector('[data-carte="0"] .invit__champ');
-          return !!c && c.offsetParent !== null;
-        })
+        'la couverture ne demande rien',
+        await page.evaluate(() => !!document.querySelector('[data-carte="0"] .invit__champ')),
+        false
       );
       check(
-        'et aussi à la dernière',
+        'l’adresse se demande dès la deuxième carte',
+        await page.evaluate(() => !!document.querySelector('[data-carte="1"] .invit__champ'))
+      );
+      check(
+        'et encore à la dernière',
         await page.evaluate(() => document.querySelectorAll('.invit__champ').length),
         2
       );
@@ -280,8 +283,17 @@ try {
       check(
         'un piège attend les robots, hors du chemin',
         await page.evaluate(() => {
-          const p = document.querySelector('[data-carte="0"] input[name="site"]');
+          const p = document.querySelector('[data-carte="1"] input[name="site"]');
           return !!p && p.tabIndex === -1 && p.getAttribute('aria-hidden') === 'true';
+        })
+      );
+      /* Suivre le voyage ne dépend pas de la carte où l'on se trouve : le
+         bouton est là du début à la fin. */
+      check(
+        'et l’on peut suivre le voyage à tout moment',
+        await page.evaluate(() => {
+          const a = document.querySelector('.invit__canal');
+          return !!a && a.offsetParent !== null && /whatsapp/.test(a.getAttribute('href') || '');
         })
       );
       check(`aucune erreur (${bruit.length})`, bruit.length, 0);
@@ -425,8 +437,11 @@ try {
       await page.waitForSelector('.invit.is-open', { timeout: 5000 });
       check('un champ demande l’adresse', await page.evaluate(() => !!document.querySelector('.invit__champ')));
 
-      await page.fill('.invit__champ', 'prospect@exemple.fr');
-      await page.click('.invit__envoi');
+      /* Le formulaire est sur la deuxième carte : il faut y aller. */
+      await page.evaluate(() => document.querySelector('[data-point="1"]').click());
+      await page.waitForTimeout(700);
+      await page.fill('[data-carte="1"] .invit__champ', 'prospect@exemple.fr');
+      await page.click('[data-carte="1"] .invit__envoi');
       await page.waitForFunction(
         () => {
           const m = document.querySelector('[data-invit-vue="merci"]');
