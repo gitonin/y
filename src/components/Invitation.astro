@@ -45,7 +45,7 @@ const PHOTOS: PhotoName[] = [
   'ferme-torch-estate',
   'cerises-branche-02',
   'producteur-gaosheng',
-  'la-multisensorialite-du-cafe-03',
+  'sachet-filtre-infusion',
 ];
 
 const cartes = i.cartes;
@@ -213,9 +213,9 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     flex-direction: column;
     /* Le site reste là, derrière, flou : on n'a pas quitté Yunma, on a reçu
        quelque chose par-dessus. Le voile beige est celui du papier du site. */
-    background: rgba(239, 235, 226, 0.82);
-    backdrop-filter: blur(16px) saturate(1.05);
-    -webkit-backdrop-filter: blur(16px) saturate(1.05);
+    background: rgba(239, 235, 226, 0.86);
+    backdrop-filter: blur(24px) saturate(1.05);
+    -webkit-backdrop-filter: blur(24px) saturate(1.05);
     color: var(--ink);
     opacity: 0;
     transition: opacity 0.45s ease;
@@ -223,6 +223,14 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
 
   .invit.is-open {
     opacity: 1;
+  }
+
+  /* L'en-tête du site reste collé en haut de page. Derrière un voile flou,
+     ses icônes fines ne s'effacent pas : on voyait le panier de la boutique
+     passer sous la croix de fermeture, et deux logos Yunma l'un sur l'autre.
+     Il s'efface le temps de l'invitation, et revient avec elle. */
+  body.invit-ouvert .hd {
+    visibility: hidden;
   }
 
   /* Sans flou possible (vieux navigateurs), le voile se referme : mieux vaut
@@ -306,8 +314,23 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
 
   .invit__pile {
     position: relative;
+    /* Trois sur quatre, et non la hauteur entière de l'écran. Les
+       photographies du site sont en format paysage : dans une carte très
+       élancée, « couvrir » montre toute leur hauteur — ciel compris — et
+       n'en garde qu'une tranche étroite. Deux cartes de suite à moitié
+       vides, et le récit s'affaisse. */
     width: min(100%, 26rem);
-    height: min(100%, 34rem);
+    aspect-ratio: 3 / 4;
+    max-height: 100%;
+  }
+
+  /* Sur un grand écran, la carte occupe la place qu'elle mérite : à
+     vingt-six rem au milieu de quatorze cents points, elle avait l'air d'une
+     vignette posée là. */
+  @media (min-width: 60rem) and (min-height: 44rem) {
+    .invit__pile {
+      width: min(100%, 30rem);
+    }
   }
 
   .invit__carte {
@@ -317,9 +340,13 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     overflow: hidden;
     background: var(--ink);
     color: var(--paper);
+    /* Le liseré compte autant que l'ombre : sur un fond beige, le haut pâle
+       d'une photographie de brume se confond avec la page, et la carte n'a
+       plus de bord. */
     box-shadow:
       0 18px 40px rgba(33, 33, 33, 0.22),
-      0 2px 6px rgba(33, 33, 33, 0.12);
+      0 2px 6px rgba(33, 33, 33, 0.12),
+      inset 0 0 0 1px rgba(33, 33, 33, 0.14);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -356,10 +383,10 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     pointer-events: none;
     background: linear-gradient(
       to top,
-      rgba(20, 18, 16, 0.92) 0%,
-      rgba(20, 18, 16, 0.78) 26%,
-      rgba(20, 18, 16, 0.22) 58%,
-      rgba(20, 18, 16, 0.08) 100%
+      rgba(20, 18, 16, 0.93) 0%,
+      rgba(20, 18, 16, 0.8) 26%,
+      rgba(20, 18, 16, 0.3) 58%,
+      rgba(20, 18, 16, 0.2) 100%
     );
   }
 
@@ -583,7 +610,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     const el = ouvert;
     ouvert = null;
     el.classList.remove('is-open');
-    document.body.classList.remove('is-locked');
+    document.body.classList.remove('is-locked', 'invit-ouvert');
     rendre?.focus?.();
     rendre = null;
     window.setTimeout(() => el.remove(), 480);
@@ -870,7 +897,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     const panneau = modele.content.firstElementChild!.cloneNode(true) as HTMLElement;
     rendre = document.activeElement as HTMLElement;
     document.body.appendChild(panneau);
-    document.body.classList.add('is-locked');
+    document.body.classList.add('is-locked', 'invit-ouvert');
     ouvert = panneau;
 
     brancher(panneau, modele);
