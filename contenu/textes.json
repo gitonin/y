@@ -533,12 +533,12 @@
           {
             "sur": "Xishuangbanna",
             "titre": "Choisir les variétés.",
-            "texte": "On goûte sur place, parcelle par parcelle."
+            "texte": "Rouge, orange, verte — seule la mûre part avec nous."
           },
           {
             "sur": "1 500 mètres",
-            "titre": "Suivre la récolte.",
-            "texte": "Rouge, orange, verte — seule la mûre part avec nous."
+            "titre": "Rapporter la récolte.",
+            "texte": "Le grain vert, trié, prêt pour le retour."
           },
           {
             "sur": "À notre retour",
@@ -1096,12 +1096,12 @@
           {
             "sur": "Xishuangbanna",
             "titre": "Choosing the varieties.",
-            "texte": "We taste on the spot, plot by plot."
+            "texte": "Red, orange, green — only the ripe ones travel with us."
           },
           {
             "sur": "1,500 metres",
-            "titre": "Following the harvest.",
-            "texte": "Red, orange, green — only the ripe ones travel with us."
+            "titre": "Bringing the harvest home.",
+            "texte": "Green coffee, sorted, ready for the journey back."
           },
           {
             "sur": "When we’re back",
@@ -1659,12 +1659,12 @@
           {
             "sur": "西双版纳",
             "titre": "挑选品种。",
-            "texte": "就地杯测，一块地一块地地选。"
+            "texte": "红的、橙的、绿的——只有熟透的跟我们回家。"
           },
           {
             "sur": "海拔 1500 米",
-            "titre": "跟着采收走。",
-            "texte": "红的、橙的、绿的——只有熟透的跟我们回家。"
+            "titre": "把收成带回去。",
+            "texte": "分拣好的生豆，等着启程。"
           },
           {
             "sur": "归来之时",
