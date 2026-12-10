@@ -69,6 +69,9 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
   data-partage-titre={i.partageTitre}
   data-partage-texte={i.partageTexte}
   data-partage-lien={lienPartage}
+  data-logo={asset('brand/yunma-logo.svg')}
+  data-adresse={SITE.domain}
+  data-fichier={`yunma-${INVITATION.code}.png`}
   data-etape={i.etape}
 >
   <div
@@ -624,6 +627,8 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
 
   let ouvert: HTMLElement | null = null;
   let rendre: HTMLElement | null = null;
+  /* L'image de la carte qu'on regarde, tenue prête. */
+  let preparer: ((carte: HTMLElement) => void) | null = null;
 
   const fermer = () => {
     if (!ouvert) return;
@@ -664,6 +669,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
         p.toggleAttribute('data-vu', n < ici);
       });
       if (glisse) glisse.hidden = vus > 0 || ici > 0;
+      if (cartes[ici]) preparer?.(cartes[ici]);
       const titre = cartes[ici]?.querySelector('.invit__titre')?.textContent?.trim();
       if (titre) panneau.setAttribute('aria-label', titre);
     };
@@ -780,6 +786,132 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
   };
 
   /* ------------------------------------------------------------------ *
+   * L'image qu'on partage
+   * ------------------------------------------------------------------ *
+   * Un lien seul ne se partage pas en story : il faut une image. On la
+   * fabrique dans la page, à partir de la carte qu'on regarde — la même
+   * photographie, le même mot, le même aplat de papier —, au format
+   * 1080 × 1350, qui passe partout : fil, story, message, courriel.
+   *
+   * Elle est préparée d'avance, dès qu'on change de carte, et non au clic :
+   * sur iPhone, le partage doit partir dans le geste même du doigt, et tout
+   * ce qu'on attend entre les deux le fait refuser.
+   */
+  const charger = (src: string) =>
+    new Promise<HTMLImageElement>((ok, non) => {
+      const im = new Image();
+      im.onload = () => ok(im);
+      im.onerror = non;
+      im.src = src;
+    });
+
+  /* « couvrir », à la main : la photographie remplit le cadre sans se
+     déformer, et c'est son milieu qu'on garde. Le découpage n'est pas une
+     précaution : une image qui couvre déborde toujours d'un côté, et sans
+     lui elle recouvrait le texte posé dessous. */
+  const couvrir = (
+    g: CanvasRenderingContext2D,
+    im: HTMLImageElement,
+    x: number,
+    y: number,
+    w: number,
+    h: number
+  ) => {
+    const r = Math.max(w / im.width, h / im.height);
+    const dw = im.width * r;
+    const dh = im.height * r;
+    g.save();
+    g.beginPath();
+    g.rect(x, y, w, h);
+    g.clip();
+    g.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    g.restore();
+  };
+
+  const lignes = (g: CanvasRenderingContext2D, texte: string, large: number) => {
+    const mots = texte.split(' ');
+    const out: string[] = [];
+    let ligne = '';
+    for (const mot of mots) {
+      const essai = ligne ? `${ligne} ${mot}` : mot;
+      if (g.measureText(essai).width > large && ligne) {
+        out.push(ligne);
+        ligne = mot;
+      } else ligne = essai;
+    }
+    if (ligne) out.push(ligne);
+    return out;
+  };
+
+  const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
+
+  const fabriquerImage = async (carte: HTMLElement, logo: string, adresse: string) => {
+    const photo = carte.querySelector<HTMLImageElement>('.invit__photo');
+    const sur = carte.querySelector<HTMLElement>('[data-invit-vue]:not([hidden]) .invit__sur, .invit__sur');
+    const titre = carte.querySelector<HTMLElement>(
+      '[data-invit-vue]:not([hidden]) .invit__titre, .invit__titre'
+    );
+    if (!photo) return null;
+
+    const L = 1080;
+    const H = 1350;
+    const cv = document.createElement('canvas');
+    cv.width = L;
+    cv.height = H;
+    const g = cv.getContext('2d');
+    if (!g) return null;
+
+    g.fillStyle = '#efebe2';
+    g.fillRect(0, 0, L, H);
+
+    const hautPhoto = 880;
+    try {
+      const im = await charger(photo.currentSrc || photo.src);
+      couvrir(g, im, 0, 0, L, hautPhoto);
+    } catch {
+      g.fillStyle = '#212121';
+      g.fillRect(0, 0, L, hautPhoto);
+    }
+
+    const marge = 72;
+    let y = hautPhoto + 96;
+
+    if (sur) {
+      g.fillStyle = '#b95f2c';
+      g.font = `500 30px ${SANS}`;
+      g.letterSpacing = '4px';
+      g.fillText((sur.textContent || '').trim().toUpperCase(), marge, y);
+      g.letterSpacing = '0px';
+      y += 62;
+    }
+
+    if (titre) {
+      g.fillStyle = '#212121';
+      g.font = `600 68px ${SANS}`;
+      for (const l of lignes(g, (titre.textContent || '').trim(), L - marge * 2)) {
+        g.fillText(l, marge, y);
+        y += 78;
+      }
+    }
+
+    /* La signature : le logo, et l'adresse où l'on retrouve le voyage. Sans
+       elle, l'image circule sans dire d'où elle vient. */
+    try {
+      const im = await charger(logo);
+      const h = 86;
+      const w = (im.width / im.height) * h;
+      g.drawImage(im, L - marge - w, H - marge - h, w, h);
+    } catch {
+      /* Pas de logo : l'adresse suffit à dire d'où vient l'image. */
+    }
+    g.fillStyle = 'rgba(33,33,33,.55)';
+    g.font = `500 28px ${SANS}`;
+    g.fillText(adresse, marge, H - marge - 24);
+
+    return new Promise<Blob | null>((ok) => cv.toBlob(ok, 'image/png'));
+  };
+
+  /* ------------------------------------------------------------------ *
    * Partager, s'inscrire
    * ------------------------------------------------------------------ */
   const brancher = (panneau: HTMLElement, modele: HTMLTemplateElement) => {
@@ -800,23 +932,61 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     };
     copie?.addEventListener('click', copier);
 
+    /* L'image de la carte regardée, fabriquée d'avance. */
+    let imageCarte: HTMLElement | null = null;
+    let image: Blob | null = null;
+    let enCours = 0;
+    preparer = (carte) => {
+      if (carte === imageCarte) return;
+      imageCarte = carte;
+      image = null;
+      const tour = ++enCours;
+      void fabriquerImage(carte, d.logo ?? '', d.adresse ?? '').then((b) => {
+        if (tour === enCours) image = b;
+      });
+    };
+
     /* Partager : le téléphone sait le faire mieux que nous — il propose
        Instagram, WhatsApp, les messages, tout ce que la personne a installé.
-       Sur un ordinateur, il n'y a rien de tel : on copie le lien. */
+       On lui donne l'image avec le lien, pour qu'elle parte en story ou en
+       publication. Sur un ordinateur, où il n'y a rien de tel, on enregistre
+       l'image et l'on copie le lien. */
     const partager = async () => {
-      const donnees = {
+      const donnees: ShareData = {
         title: d.partageTitre ?? '',
         text: d.partageTexte ?? '',
         url: d.partageLien ?? '',
       };
+      const nom = d.fichier || 'yunma.png';
+      if (image && navigator.canShare) {
+        const fichier = new File([image], nom, { type: 'image/png' });
+        const avecImage = { ...donnees, files: [fichier] };
+        if (navigator.canShare(avecImage)) {
+          try {
+            await navigator.share(avecImage);
+            return;
+          } catch {
+            return;
+          }
+        }
+      }
       if (navigator.share) {
         try {
           await navigator.share(donnees);
           return;
         } catch {
-          /* Partage refermé par la personne : rien à signaler. */
           return;
         }
+      }
+      /* Ni partage ni fichier : on enregistre l'image et l'on copie le lien,
+         ce qui laisse de quoi publier à la main. */
+      if (image) {
+        const url = URL.createObjectURL(image);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = nom;
+        a.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 4000);
       }
       await copier();
     };
