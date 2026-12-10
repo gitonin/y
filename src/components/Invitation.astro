@@ -203,14 +203,14 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     </div>
 
     <div class="invit__sous">
-      <div class="invit__points" data-invit-points role="tablist" aria-label={i.etape}>
-        {
-          cartes.map((c, n) => (
-            <button class="invit__point" type="button" data-point={n} aria-label={c.titre} />
-          ))
-        }
-      </div>
       <div class="invit__plancher">
+        <div class="invit__points" data-invit-points role="tablist" aria-label={i.etape}>
+          {
+            cartes.map((c, n) => (
+              <button class="invit__point" type="button" data-point={n} aria-label={c.titre} />
+            ))
+          }
+        </div>
         <p class="invit__suivre">{i.suivre}</p>
         <div class="invit__canaux">
           <a class="invit__canal" href={WHATSAPP.url} target="_blank" rel="noopener">
@@ -270,9 +270,15 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     /* Le site reste là, derrière : on n'a pas quitté Yunma, on a reçu quelque
        chose par-dessus. Le flou est assez léger pour qu'on reconnaisse la
        page — les cerises de l'accueil doivent se deviner. */
-    background: rgba(239, 235, 226, 0.34);
-    backdrop-filter: blur(18px) saturate(1.12);
-    -webkit-backdrop-filter: blur(18px) saturate(1.12);
+    background: rgba(239, 235, 226, 0.38);
+    /* Le flou passe par une variable, et ce n'est pas une coquetterie : le
+       minificateur ne gardait que la version préfixée « -webkit- », que ce
+       navigateur n'applique pas. Le fond n'était donc pas flou du tout —
+       seul le voile donnait le change. Une variable, il ne sait pas la
+       réécrire. */
+    --invit-flou: blur(34px) saturate(1.15);
+    backdrop-filter: var(--invit-flou);
+    -webkit-backdrop-filter: var(--invit-flou);
     color: var(--ink);
     opacity: 0;
     transition: opacity 0.45s ease;
@@ -586,8 +592,8 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 16px;
-    padding: 0;
+    gap: 0;
+    padding: 14px 0 0;
   }
 
   /* Les deux canaux sur leur propre aplat de papier : ils ne font pas partie
@@ -600,7 +606,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    padding: 15px max(16px, env(safe-area-inset-left, 0px))
+    padding: 14px max(16px, env(safe-area-inset-left, 0px))
       calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
     box-shadow: 0 -6px 22px rgba(33, 33, 33, 0.09);
   }
@@ -744,13 +750,14 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     }
   }
 
+  /* Les points vivent sur l'aplat, et non sur le fond : posés sur une
+     photographie de cerises, on ne les voyait pas — et collés au bas des
+     cartes, ils avaient l'air d'en faire partie. */
   .invit__points {
     display: flex;
     justify-content: center;
     gap: 7px;
-    /* Les points respirent : collés au bas des cartes, ils avaient l'air
-       d'en faire partie. */
-    margin-top: 6px;
+    margin-bottom: 2px;
   }
 
   .invit__point {
@@ -1379,6 +1386,18 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     document.body.appendChild(panneau);
     document.body.classList.add('is-locked', 'invit-ouvert');
     ouvert = panneau;
+
+    /* Le flou se pose ici, à la main, et non dans la feuille de style : le
+       minificateur n'y garde que la version préfixée « -webkit- », que les
+       navigateurs à moteur Blink n'appliquent pas. Le fond n'était donc pas
+       flou du tout — seul le voile beige donnait le change. La valeur, elle,
+       reste écrite dans le style, sous « --invit-flou » : c'est là qu'on la
+       règle. */
+    const flou = getComputedStyle(panneau).getPropertyValue('--invit-flou').trim();
+    if (flou) {
+      panneau.style.setProperty('backdrop-filter', flou);
+      panneau.style.setProperty('-webkit-backdrop-filter', flou);
+    }
 
     brancher(panneau, modele);
     pile(panneau, modele);
