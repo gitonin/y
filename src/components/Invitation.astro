@@ -210,25 +210,27 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
           ))
         }
       </div>
-      <p class="invit__suivre">{i.suivre}</p>
-      <div class="invit__canaux">
-        <a class="invit__canal" href={WHATSAPP.url} target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
+      <div class="invit__plancher">
+        <p class="invit__suivre">{i.suivre}</p>
+        <div class="invit__canaux">
+          <a class="invit__canal" href={WHATSAPP.url} target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
             <path
               fill="currentColor"
               d="M12.04 2c-5.5 0-9.96 4.46-9.96 9.96 0 1.76.46 3.48 1.34 5L2 22l5.17-1.36a9.9 9.9 0 0 0 4.87 1.25h.01c5.5 0 9.96-4.46 9.96-9.96A9.9 9.9 0 0 0 19.1 4.9 9.9 9.9 0 0 0 12.04 2Zm0 1.68c2.2 0 4.27.86 5.83 2.42a8.2 8.2 0 0 1 2.42 5.86c0 4.57-3.72 8.28-8.29 8.28a8.3 8.3 0 0 1-4.22-1.15l-.3-.18-3.07.8.82-2.99-.2-.31a8.2 8.2 0 0 1-1.27-4.41c0-4.57 3.72-8.29 8.28-8.32Zm-2.5 4.1c-.17 0-.45.07-.68.32-.24.25-.9.88-.9 2.15 0 1.27.92 2.49 1.05 2.66.13.17 1.79 2.73 4.34 3.83.6.26 1.08.42 1.45.53.61.2 1.16.17 1.6.1.49-.07 1.5-.61 1.72-1.21.21-.6.21-1.1.15-1.21-.06-.1-.23-.17-.48-.29-.25-.13-1.5-.74-1.73-.82-.23-.09-.4-.13-.57.12-.17.26-.65.83-.8 1-.14.17-.29.19-.54.07-.25-.13-1.07-.4-2.04-1.26-.75-.67-1.26-1.5-1.41-1.76-.15-.25-.02-.38.11-.51.11-.11.25-.3.38-.44.12-.15.16-.25.25-.42.08-.17.04-.32-.02-.44-.06-.13-.56-1.39-.78-1.9-.2-.48-.41-.42-.56-.43h-.48Z"
             ></path>
           </svg>
-          <span>{i.whatsapp}</span>
-        </a>
-        <a class="invit__canal invit__canal--insta" href={SITE.social.instagram} target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
+            <span>{i.whatsapp}</span>
+          </a>
+          <a class="invit__canal invit__canal--insta" href={SITE.social.instagram} target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
             <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.7" />
             <circle cx="12" cy="12" r="4.1" stroke="currentColor" stroke-width="1.7" />
             <circle cx="17.4" cy="6.6" r="1.2" fill="currentColor" />
           </svg>
-          <span>{i.instagram}</span>
-        </a>
+            <span>{i.instagram}</span>
+          </a>
+        </div>
       </div>
     </div>
   </div>
@@ -268,9 +270,9 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     /* Le site reste là, derrière : on n'a pas quitté Yunma, on a reçu quelque
        chose par-dessus. Le flou est assez léger pour qu'on reconnaisse la
        page — les cerises de l'accueil doivent se deviner. */
-    background: rgba(239, 235, 226, 0.52);
-    backdrop-filter: blur(7px) saturate(1.04);
-    -webkit-backdrop-filter: blur(7px) saturate(1.04);
+    background: rgba(239, 235, 226, 0.34);
+    backdrop-filter: blur(18px) saturate(1.12);
+    -webkit-backdrop-filter: blur(18px) saturate(1.12);
     color: var(--ink);
     opacity: 0;
     transition: opacity 0.45s ease;
@@ -310,7 +312,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
 
   .invit__logo {
     width: auto;
-    height: 34px;
+    height: 46px;
     display: block;
   }
 
@@ -401,7 +403,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 6px max(14px, env(safe-area-inset-left, 0px)) 6px
+    padding: 4px max(14px, env(safe-area-inset-left, 0px)) 0
       max(14px, env(safe-area-inset-right, 0px));
   }
 
@@ -411,14 +413,14 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
        photographies du site sont en format paysage, et une carte élancée
        n'en garde qu'une tranche étroite. La hauteur rendue sert aux deux
        canaux, en bas, qui touchaient le bord de l'écran. */
-    width: min(100%, 21.5rem);
+    width: min(84%, 19rem);
     aspect-ratio: 3 / 4;
     max-height: 100%;
   }
 
   @media (min-width: 60rem) and (min-height: 44rem) {
     .invit__pile {
-      width: min(100%, 24rem);
+      width: min(70%, 21rem);
     }
   }
 
@@ -583,20 +585,35 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     flex: 0 0 auto;
     display: flex;
     flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 0;
+  }
+
+  /* Les deux canaux sur leur propre aplat de papier : ils ne font pas partie
+     du voyage, ils en sortent. Le fond flou n'est plus assez couvrant pour
+     les porter seul, et les mélanger aux cartes brouillait les deux. */
+  .invit__plancher {
+    background: var(--paper);
+    border-radius: 18px 18px 0 0;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 10px;
-    padding: 10px max(16px, env(safe-area-inset-left, 0px))
-      max(18px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
+    padding: 15px max(16px, env(safe-area-inset-left, 0px))
+      calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
+    box-shadow: 0 -6px 22px rgba(33, 33, 33, 0.09);
   }
 
   /* Suivre le voyage ne dépend pas de la carte où l'on se trouve : les deux
      canaux restent là, sous le pouce, du début à la fin. */
   .invit__suivre {
-    margin: 2px 0 -2px;
-    font-size: 0.68rem;
+    margin: 0;
+    font-size: 0.72rem;
+    font-weight: var(--w-semi);
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: rgba(33, 33, 33, 0.55);
+    color: var(--ink);
   }
 
   .invit__canaux {
@@ -693,6 +710,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
 
   .invit-bulle__mot {
     font-size: 0.78rem;
+    font-weight: var(--w-semi);
     line-height: 1.25;
     max-width: 8.5rem;
   }
@@ -728,7 +746,11 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
 
   .invit__points {
     display: flex;
+    justify-content: center;
     gap: 7px;
+    /* Les points respirent : collés au bas des cartes, ils avaient l'air
+       d'en faire partie. */
+    margin-top: 6px;
   }
 
   .invit__point {
