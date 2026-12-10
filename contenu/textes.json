@@ -520,29 +520,29 @@
         "precedent": "Carte précédente",
         "cartes": [
           {
-            "sur": "Janvier 2027",
-            "titre": "On repart au Yunnan.",
+            "sur": "Récolte 2027",
+            "titre": "On repart au Yunnan",
             "texte": "Six semaines, trois fermes, une récolte."
           },
           {
-            "sur": "À notre retour",
-            "titre": "Goûtez les premiers lots.",
-            "texte": "Les étapes du voyage, puis l’invitation à la dégustation."
+            "sur": "Nouveaux grains",
+            "titre": "Sourcer nos cafés de spécialité",
+            "texte": "On goûte sur place, parcelle par parcelle."
           },
           {
-            "sur": "Pu’er",
-            "titre": "À la rencontre des producteurs.",
+            "sur": "Nouvelles rencontres",
+            "titre": "Rencontrer les producteurs",
             "texte": "Trois fermes, et ceux qui les font vivre."
           },
           {
-            "sur": "Xishuangbanna",
-            "titre": "Choisir les variétés.",
-            "texte": "Rouge, orange, verte — seule la mûre part avec nous."
+            "sur": "Au Yunnan",
+            "titre": "Partager notre passion",
+            "texte": "Ce qu’on rapporte, et ceux qui l’ont fait pousser."
           },
           {
-            "sur": "Février",
-            "titre": "Rapporter la récolte.",
-            "texte": "Le grain vert, trié, prêt pour le retour."
+            "sur": "À notre retour",
+            "titre": "Inscrivez-vous pour une dégustation",
+            "texte": "Les étapes du voyage, puis l’invitation à goûter."
           }
         ],
         "suivre": "Suivez notre voyage",
@@ -1088,29 +1088,29 @@
         "precedent": "Previous card",
         "cartes": [
           {
-            "sur": "January 2027",
-            "titre": "We’re going back to Yunnan.",
+            "sur": "2027 harvest",
+            "titre": "We’re going back to Yunnan",
             "texte": "Six weeks, three farms, one harvest."
           },
           {
-            "sur": "When we’re back",
-            "titre": "Taste the first lots.",
-            "texte": "Each leg of the journey, then the tasting invitation."
+            "sur": "New beans",
+            "titre": "Sourcing our specialty coffees",
+            "texte": "We taste on the spot, plot by plot."
           },
           {
-            "sur": "Pu’er",
-            "titre": "Meeting the growers.",
+            "sur": "New encounters",
+            "titre": "Meeting the growers",
             "texte": "Three farms, and the people who keep them going."
           },
           {
-            "sur": "Xishuangbanna",
-            "titre": "Choosing the varieties.",
-            "texte": "Red, orange, green — only the ripe ones travel with us."
+            "sur": "In Yunnan",
+            "titre": "Sharing what we love",
+            "texte": "What we bring back, and those who grew it."
           },
           {
-            "sur": "February",
-            "titre": "Bringing the harvest home.",
-            "texte": "Green coffee, sorted, ready for the journey back."
+            "sur": "When we’re back",
+            "titre": "Sign up for a tasting",
+            "texte": "Each leg of the journey, then the invitation to taste."
           }
         ],
         "suivre": "Follow our journey",
@@ -1656,29 +1656,29 @@
         "precedent": "上一张",
         "cartes": [
           {
-            "sur": "2027 年 1 月",
-            "titre": "我们再赴云南。",
+            "sur": "2027 年收成",
+            "titre": "我们再赴云南",
             "texte": "六周时间，三座农场，一季收成。"
           },
           {
-            "sur": "归来之时",
-            "titre": "第一批豆子，请您先尝。",
-            "texte": "旅程的每一站，以及品鉴邀请。"
+            "sur": "新的豆子",
+            "titre": "寻找我们的精品咖啡",
+            "texte": "就地杯测，一块地一块地地选。"
           },
           {
-            "sur": "普洱",
-            "titre": "去见种咖啡的人。",
+            "sur": "新的相遇",
+            "titre": "去见种咖啡的人",
             "texte": "三座合作农场，和守着它们的人。"
           },
           {
-            "sur": "西双版纳",
-            "titre": "挑选品种。",
-            "texte": "红的、橙的、绿的——只有熟透的跟我们回家。"
+            "sur": "在云南",
+            "titre": "分享我们的热爱",
+            "texte": "我们带回的，和把它种出来的人。"
           },
           {
-            "sur": "2 月",
-            "titre": "把收成带回去。",
-            "texte": "分拣好的生豆，等着启程。"
+            "sur": "归来之时",
+            "titre": "报名参加品鉴",
+            "texte": "旅程的每一站，以及品鉴邀请。"
           }
         ],
         "suivre": "跟随我们的旅程",

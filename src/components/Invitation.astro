@@ -42,10 +42,13 @@ const i = t.invitation;
    porte que les mots. L'ordre suit celui des cartes. */
 const PHOTOS: PhotoName[] = [
   'cretes-brumeuses',
-  'sachet-filtre-infusion',
-  'ferme-torch-estate',
   'cerises-branche-02',
-  'fermiers-cafe',
+  'ferme-torch-estate',
+  /* « Partager notre passion » : les deux fondateurs sur une crête, au-dessus
+     d'une mer de nuages, un café à la main. Aucune autre photographie du
+     fonds ne dit cela. */
+  'fondateurs-mer-de-nuages',
+  'sachet-filtre-infusion',
 ];
 
 /* L'adresse ne se demande qu'à la fin, une fois le voyage raconté : c'est
@@ -270,15 +273,14 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     /* Le site reste là, derrière : on n'a pas quitté Yunma, on a reçu quelque
        chose par-dessus. Le flou est assez léger pour qu'on reconnaisse la
        page — les cerises de l'accueil doivent se deviner. */
-    background: rgba(239, 235, 226, 0.38);
-    /* Le flou passe par une variable, et ce n'est pas une coquetterie : le
-       minificateur ne gardait que la version préfixée « -webkit- », que ce
-       navigateur n'applique pas. Le fond n'était donc pas flou du tout —
-       seul le voile donnait le change. Une variable, il ne sait pas la
-       réécrire. */
-    --invit-flou: blur(34px) saturate(1.15);
-    backdrop-filter: var(--invit-flou);
-    -webkit-backdrop-filter: var(--invit-flou);
+    /* Pas de voile : on veut les couleurs de la page, pas une teinte posée
+       dessus. Le flou seul suffit à détacher les cartes — assez pour qu'on
+       ne lise plus, assez peu pour qu'on reconnaisse. La valeur se règle
+       ici ; c'est le script qui la pose, parce que le minificateur ne garde
+       de la déclaration que la version préfixée « -webkit- », que les
+       navigateurs à moteur Blink n'appliquent pas. */
+    background: transparent;
+    --invit-flou: blur(13px) saturate(1.1);
     color: var(--ink);
     opacity: 0;
     transition: opacity 0.45s ease;
@@ -433,7 +435,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
   .invit__carte {
     position: absolute;
     inset: 0;
-    border-radius: 20px;
+    border-radius: 22px;
     overflow: hidden;
     background: var(--paper);
     color: var(--ink);
@@ -481,19 +483,21 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     flex: 0 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 9px;
-    padding: 18px clamp(16px, 4.5vw, 24px) clamp(18px, 4.5vw, 22px);
+    gap: 7px;
+    padding: 17px clamp(17px, 5vw, 22px) clamp(19px, 5vw, 22px);
     background: var(--paper);
   }
 
   .invit__plaque > [data-invit-vue] {
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: 7px;
   }
 
   .invit__sur {
     margin: 0;
+    font-size: 0.64rem;
+    letter-spacing: 0.17em;
     color: var(--accent);
   }
 
@@ -501,9 +505,9 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     margin: 0;
     font-family: var(--font-titre);
     font-weight: var(--w-semi);
-    letter-spacing: -0.022em;
-    line-height: 1.05;
-    font-size: clamp(1.45rem, 1.2rem + 1.2vw, 1.95rem);
+    letter-spacing: -0.028em;
+    line-height: 1.02;
+    font-size: clamp(1.5rem, 1.18rem + 1.5vw, 2rem);
     text-wrap: balance;
     color: var(--ink);
   }
@@ -596,19 +600,16 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     padding: 14px 0 0;
   }
 
-  /* Les deux canaux sur leur propre aplat de papier : ils ne font pas partie
-     du voyage, ils en sortent. Le fond flou n'est plus assez couvrant pour
-     les porter seul, et les mélanger aux cartes brouillait les deux. */
+  /* Pas de cartouche : le texte se pose sur le fond, les boutons dessous.
+     Un aplat de papier en bas coupait la page en deux et pesait lourd pour
+     ce qu'il portait. */
   .invit__plancher {
-    background: var(--paper);
-    border-radius: 18px 18px 0 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
-    padding: 14px max(16px, env(safe-area-inset-left, 0px))
-      calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
-    box-shadow: 0 -6px 22px rgba(33, 33, 33, 0.09);
+    gap: 11px;
+    padding: 2px max(16px, env(safe-area-inset-left, 0px))
+      calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
   }
 
   /* Suivre le voyage ne dépend pas de la carte où l'on se trouve : les deux
@@ -617,9 +618,14 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     margin: 0;
     font-size: 0.72rem;
     font-weight: var(--w-semi);
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--ink);
+    /* Sans aplat derrière lui, ce mot se pose sur une photographie dont on
+       ne sait rien : un halo de papier le détache, et ne teinte rien. */
+    text-shadow:
+      0 0 10px rgba(239, 235, 226, 0.95),
+      0 0 3px rgba(239, 235, 226, 0.95);
   }
 
   .invit__canaux {
@@ -767,7 +773,8 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: rgba(33, 33, 33, 0.24);
+    background: rgba(33, 33, 33, 0.3);
+    box-shadow: 0 0 0 2px rgba(239, 235, 226, 0.7);
     cursor: pointer;
     transition:
       background 0.3s,
