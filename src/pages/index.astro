@@ -34,7 +34,9 @@ const canonical = absolute(Astro.site, 'fr/');
     }
     <link rel="alternate" hreflang="x-default" href={canonical} />
     <link rel="icon" href={asset('brand/favicon-96.png')} type="image/png" sizes="96x96" />
-    <meta http-equiv="refresh" content={`0; url=${base}fr/`} />
+    {/* Le script passe avant le renvoi de secours, et non après : un
+        « refresh » à zéro seconde part dès que le navigateur le lit, et il
+        emporterait la page sans la requête. */}
     <script is:inline define:vars={{ base }}>
       (function () {
         var supported = ['fr', 'en', 'zh'];
@@ -46,9 +48,16 @@ const canonical = absolute(Astro.site, 'fr/');
         var guess =
           nav.indexOf('zh') === 0 ? 'zh' : nav.indexOf('fr') === 0 ? 'fr' : nav.indexOf('en') === 0 ? 'en' : 'fr';
         var lang = supported.indexOf(stored) > -1 ? stored : guess;
-        location.replace(base + lang + '/');
+        /* La requête et l'ancre suivent. Sans elles, yunma.fr/?invitation=…
+           arrivait sur une page d'accueil nue : le renvoi mangeait la marque,
+           et le lien du courriel comme celui du partage ne montraient rien. */
+        location.replace(base + lang + '/' + location.search + location.hash);
       })();
     </script>
+    {/* Sans JavaScript, on part quand même — vers le français, sans la
+        requête. Ce visiteur-là n'aurait de toute façon pas le panneau, qui
+        est tout entier en JavaScript. */}
+    <meta http-equiv="refresh" content={`0; url=${base}fr/`} />
     <style>
       body {
         margin: 0;

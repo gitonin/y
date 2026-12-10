@@ -282,6 +282,24 @@ try {
       await ctx.close();
     }
 
+    /* La racine du site renvoie vers la langue du visiteur. Ce renvoi
+       mangeait la requête : yunma.fr/?invitation=… arrivait sur une page
+       d'accueil nue, et le lien du courriel comme celui du partage — qui
+       visent la racine — ne montraient rien du tout. */
+    titre('Le lien qui vise la racine arrive à bon port');
+    {
+      const ctx = await nav.newContext();
+      const { page, bruit } = await ouvrir(ctx, `/?invitation=${CODE}`);
+      await page.waitForSelector('.invit.is-open', { timeout: 8000 }).catch(() => {});
+      check('le renvoi vers la langue garde la marque', await visible(page));
+      check(
+        'et l’on est bien arrivé sur la page française',
+        /\/fr\/$/.test(await page.evaluate(() => window.location.pathname))
+      );
+      check(`aucune erreur (${bruit.length})`, bruit.length, 0);
+      await ctx.close();
+    }
+
     titre('On avance dans le voyage, et l’on peut revenir');
     {
       const ctx = await nav.newContext();
