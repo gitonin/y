@@ -536,7 +536,7 @@
             "texte": "Rouge, orange, verte — seule la mûre part avec nous."
           },
           {
-            "sur": "1 500 mètres",
+            "sur": "Février",
             "titre": "Rapporter la récolte.",
             "texte": "Le grain vert, trié, prêt pour le retour."
           },
@@ -1099,7 +1099,7 @@
             "texte": "Red, orange, green — only the ripe ones travel with us."
           },
           {
-            "sur": "1,500 metres",
+            "sur": "February",
             "titre": "Bringing the harvest home.",
             "texte": "Green coffee, sorted, ready for the journey back."
           },
@@ -1662,7 +1662,7 @@
             "texte": "红的、橙的、绿的——只有熟透的跟我们回家。"
           },
           {
-            "sur": "海拔 1500 米",
+            "sur": "2 月",
             "titre": "把收成带回去。",
             "texte": "分拣好的生豆，等着启程。"
           },
