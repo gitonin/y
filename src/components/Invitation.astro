@@ -40,15 +40,17 @@ const i = t.invitation;
 /* Les photographies restent dans le code, et non dans le fichier de contenu :
    un nom mal recopié arrêterait la construction du site entier. Le contenu ne
    porte que les mots. L'ordre suit celui des cartes. */
-const PHOTOS: PhotoName[] = [
-  'cretes-brumeuses',
+/* Quatre photographies pour cinq cartes : la dernière n'en a pas. Elle
+   n'est d'ailleurs pas une carte — après le voyage, le titre et la demande
+   s'écrivent à même le fond, sans rien derrière eux. */
+const PHOTOS: (PhotoName | null)[] = [
+  /* On ouvre sur les deux fondateurs, au-dessus d'une mer de nuages, un café
+     à la main : avant de parler du voyage, on dit qui le fait. */
+  'fondateurs-mer-de-nuages',
   'cerises-branche-02',
   'ferme-torch-estate',
-  /* « Partager notre passion » : les deux fondateurs sur une crête, au-dessus
-     d'une mer de nuages, un café à la main. Aucune autre photographie du
-     fonds ne dit cela. */
-  'fondateurs-mer-de-nuages',
-  'sachet-filtre-infusion',
+  'cretes-brumeuses',
+  null,
 ];
 
 /* L'adresse ne se demande qu'à la fin, une fois le voyage raconté : c'est
@@ -120,15 +122,23 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
       <div class="invit__pile" data-invit-pile>
         {
           cartes.map((c, n) => (
-            <article class="invit__carte" data-carte={n} data-texte={c.texte}>
-              <div class="invit__vue">
-                <Photo
-                  name={PHOTOS[n]}
-                  lang={lang}
-                  class="invit__photo"
-                  sizes="(max-width: 30rem) 92vw, 26rem"
-                />
-              </div>
+            <article
+              class:list={['invit__carte', !PHOTOS[n] && 'invit__carte--nu']}
+              data-carte={n}
+              data-texte={c.texte}
+            >
+              {
+                PHOTOS[n] && (
+                  <div class="invit__vue">
+                    <Photo
+                      name={PHOTOS[n]!}
+                      lang={lang}
+                      class="invit__photo"
+                      sizes="(max-width: 30rem) 92vw, 26rem"
+                    />
+                  </div>
+                )
+              }
               {/* Le texte sur un aplat de papier, et non sur la photographie :
                   il se lit toujours, l'ombre de la carte se voit enfin sur le
                   fond clair, et les arrondis du bas redeviennent nets — du
@@ -454,6 +464,38 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
 
   .invit__carte[hidden] {
     display: none;
+  }
+
+  /* La dernière n'est pas une carte. On a fait le voyage, les cartes sont
+     derrière nous : le titre et la demande s'écrivent à même le fond, sans
+     papier ni photographie. Rien ne doit laisser croire qu'il en reste une
+     à faire glisser. */
+  .invit__carte--nu {
+    background: transparent;
+    box-shadow: none;
+    justify-content: center;
+  }
+
+  .invit__carte--nu .invit__plaque {
+    background: transparent;
+    padding-left: 0;
+    padding-right: 0;
+    gap: 10px;
+  }
+
+  /* Sans papier derrière eux, ces mots se posent sur une photographie dont
+     on ne sait rien : un halo de papier les détache, et ne teinte rien. */
+  .invit__carte--nu .invit__sur,
+  .invit__carte--nu .invit__titre,
+  .invit__carte--nu .invit__texte,
+  .invit__carte--nu .invit__note {
+    text-shadow:
+      0 0 14px rgba(239, 235, 226, 0.95),
+      0 0 4px rgba(239, 235, 226, 0.95);
+  }
+
+  .invit__carte--nu .invit__titre {
+    font-size: clamp(1.7rem, 1.2rem + 2.2vw, 2.3rem);
   }
 
   /* La carte du dessus se prend à la main ; celles du dessous ne se touchent
@@ -1214,8 +1256,14 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
       if (carte === imageCarte) return;
       imageCarte = carte;
       image = null;
+      /* La dernière carte n'en est pas une et n'a pas de photographie : on
+         partage alors celle d'ouverture, qui porte le voyage aussi bien. */
+      const avecPhoto = carte.querySelector('.invit__photo')
+        ? carte
+        : panneau.querySelector<HTMLElement>('[data-carte="0"]');
+      if (!avecPhoto) return;
       const tour = ++enCours;
-      void fabriquerImage(carte, d.logo ?? '', d.adresse ?? '').then((b) => {
+      void fabriquerImage(avecPhoto, d.logo ?? '', d.adresse ?? '').then((b) => {
         if (tour === enCours) image = b;
       });
     };
