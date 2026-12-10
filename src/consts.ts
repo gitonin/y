@@ -78,6 +78,19 @@ export const LISTE_ATTENTE = {
  * et c'est le courriel de confirmation du service qui fait foi — c'est le
  * fonctionnement normal d'un formulaire Brevo en double consentement.
  */
+/**
+ * La chaîne WhatsApp du voyage — celle qu'on suit d'un lien, sans donner son
+ * numéro ni le nôtre. À ne pas confondre avec une liste de diffusion, qui
+ * n'atteint que les gens ayant déjà notre numéro dans leur répertoire.
+ *
+ * L'adresse ci-dessous est un leurre tant que la chaîne n'existe pas :
+ * renseignez PUBLIC_WHATSAPP_URL le jour où elle est créée, et le bouton
+ * mènera au bon endroit sans rien changer d'autre.
+ */
+export const WHATSAPP = {
+  url: import.meta.env.PUBLIC_WHATSAPP_URL || 'https://whatsapp.com/channel/0000000000000000000000',
+};
+
 export const INVITATION = {
   code: import.meta.env.PUBLIC_INVITATION_CODE || 'yunnan2027',
   /* Par défaut, le petit script déposé à côté du site : il écrit les adresses

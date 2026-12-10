@@ -523,7 +523,12 @@
           {
             "sur": "Janvier 2027",
             "titre": "On repart au Yunnan.",
-            "texte": "Six semaines pour rapporter la récolte 2027."
+            "texte": "Six semaines, trois fermes, une récolte."
+          },
+          {
+            "sur": "À notre retour",
+            "titre": "Goûtez les premiers lots.",
+            "texte": "Les étapes du voyage, puis l’invitation à la dégustation."
           },
           {
             "sur": "Pu’er",
@@ -539,14 +544,10 @@
             "sur": "Février",
             "titre": "Rapporter la récolte.",
             "texte": "Le grain vert, trié, prêt pour le retour."
-          },
-          {
-            "sur": "À notre retour",
-            "titre": "Goûtez les premiers lots.",
-            "texte": "Les étapes du voyage, puis l’invitation à la dégustation."
           }
         ],
-        "appel": "Suivez le voyage, et goûtez les premiers lots à notre retour.",
+        "whatsapp": "Suivre le voyage",
+        "whatsappNote": "Sur WhatsApp, sans donner votre numéro.",
         "champLabel": "Votre adresse électronique",
         "placeholder": "votre adresse",
         "cta": "Être de la dégustation",
@@ -1087,7 +1088,12 @@
           {
             "sur": "January 2027",
             "titre": "We’re going back to Yunnan.",
-            "texte": "Six weeks to bring back the 2027 harvest."
+            "texte": "Six weeks, three farms, one harvest."
+          },
+          {
+            "sur": "When we’re back",
+            "titre": "Taste the first lots.",
+            "texte": "Each leg of the journey, then the tasting invitation."
           },
           {
             "sur": "Pu’er",
@@ -1103,14 +1109,10 @@
             "sur": "February",
             "titre": "Bringing the harvest home.",
             "texte": "Green coffee, sorted, ready for the journey back."
-          },
-          {
-            "sur": "When we’re back",
-            "titre": "Taste the first lots.",
-            "texte": "Each leg of the journey, then the tasting invitation."
           }
         ],
-        "appel": "Follow the journey, and taste the first lots when we return.",
+        "whatsapp": "Follow the journey",
+        "whatsappNote": "On WhatsApp, without giving your number.",
         "champLabel": "Your email address",
         "placeholder": "your address",
         "cta": "Join the tasting",
@@ -1651,7 +1653,12 @@
           {
             "sur": "2027 年 1 月",
             "titre": "我们再赴云南。",
-            "texte": "六周时间，带回 2027 年的收成。"
+            "texte": "六周时间，三座农场，一季收成。"
+          },
+          {
+            "sur": "归来之时",
+            "titre": "第一批豆子，请您先尝。",
+            "texte": "旅程的每一站，以及品鉴邀请。"
           },
           {
             "sur": "普洱",
@@ -1667,14 +1674,10 @@
             "sur": "2 月",
             "titre": "把收成带回去。",
             "texte": "分拣好的生豆，等着启程。"
-          },
-          {
-            "sur": "归来之时",
-            "titre": "第一批豆子，请您先尝。",
-            "texte": "旅程的每一站，以及品鉴邀请。"
           }
         ],
-        "appel": "跟随旅程，归来时第一批豆子请您先尝。",
+        "whatsapp": "跟随旅程",
+        "whatsappNote": "在 WhatsApp 上，无需留下号码。",
         "champLabel": "您的电子邮箱",
         "placeholder": "您的邮箱",
         "cta": "参加品鉴",

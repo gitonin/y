@@ -24,7 +24,7 @@
  * courriel pré-rempli plutôt qu'un formulaire qui avalerait les adresses sans
  * les garder nulle part. Voir INVITATION dans `src/consts.ts`.
  */
-import { INVITATION, SITE } from '../consts';
+import { INVITATION, SITE, WHATSAPP } from '../consts';
 import type { Lang } from '../i18n/utils';
 import { useTranslations, asset } from '../i18n/utils';
 import Photo from './Photo.astro';
@@ -42,11 +42,18 @@ const i = t.invitation;
    porte que les mots. L'ordre suit celui des cartes. */
 const PHOTOS: PhotoName[] = [
   'cretes-brumeuses',
+  'sachet-filtre-infusion',
   'ferme-torch-estate',
   'cerises-branche-02',
   'fermiers-cafe',
-  'sachet-filtre-infusion',
 ];
+
+/* Les deux cartes qui demandent l'adresse : la deuxième, juste après la
+   couverture, pour ceux qui ne liront pas la suite — et la dernière, pour
+   ceux qui l'auront lue. L'inscription à la chaîne, elle, ne vit sur aucune
+   carte : c'est un bouton permanent, en bas, qu'on peut toucher à tout
+   moment du voyage. */
+const DEMANDE = [1, PHOTOS.length - 1];
 
 const cartes = i.cartes;
 const dernier = cartes.length - 1;
@@ -124,12 +131,12 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
                   fond clair, et les arrondis du bas redeviennent nets — du
                   sombre sur du sombre les mangeait. */}
               <div class="invit__plaque">
-                {n === 0 || n === dernier ? (
+                {DEMANDE.includes(n) ? (
                   <>
                     <div data-invit-vue="demande">
                       <p class="label invit__sur">{c.sur}</p>
                       <h2 class="invit__titre">{c.titre}</h2>
-                      <p class="invit__texte">{n === 0 ? i.appel : c.texte}</p>
+                      <p class="invit__texte">{c.texte}</p>
                       <form class="invit__form" data-invit-form>
                         <label class="visually-hidden" for={`invit-mail-${n}`}>
                           {i.champLabel}
@@ -196,6 +203,16 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     </div>
 
     <div class="invit__sous">
+      <a class="invit__canal" href={WHATSAPP.url} target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M12.04 2c-5.5 0-9.96 4.46-9.96 9.96 0 1.76.46 3.48 1.34 5L2 22l5.17-1.36a9.9 9.9 0 0 0 4.87 1.25h.01c5.5 0 9.96-4.46 9.96-9.96A9.9 9.9 0 0 0 19.1 4.9 9.9 9.9 0 0 0 12.04 2Zm0 1.68c2.2 0 4.27.86 5.83 2.42a8.2 8.2 0 0 1 2.42 5.86c0 4.57-3.72 8.28-8.29 8.28a8.3 8.3 0 0 1-4.22-1.15l-.3-.18-3.07.8.82-2.99-.2-.31a8.2 8.2 0 0 1-1.27-4.41c0-4.57 3.72-8.29 8.28-8.32Zm-2.5 4.1c-.17 0-.45.07-.68.32-.24.25-.9.88-.9 2.15 0 1.27.92 2.49 1.05 2.66.13.17 1.79 2.73 4.34 3.83.6.26 1.08.42 1.45.53.61.2 1.16.17 1.6.1.49-.07 1.5-.61 1.72-1.21.21-.6.21-1.1.15-1.21-.06-.1-.23-.17-.48-.29-.25-.13-1.5-.74-1.73-.82-.23-.09-.4-.13-.57.12-.17.26-.65.83-.8 1-.14.17-.29.19-.54.07-.25-.13-1.07-.4-2.04-1.26-.75-.67-1.26-1.5-1.41-1.76-.15-.25-.02-.38.11-.51.11-.11.25-.3.38-.44.12-.15.16-.25.25-.42.08-.17.04-.32-.02-.44-.06-.13-.56-1.39-.78-1.9-.2-.48-.41-.42-.56-.43h-.48Z"
+          ></path>
+        </svg>
+        <span>{i.whatsapp}</span>
+      </a>
+      <p class="invit__canalNote">{i.whatsappNote}</p>
       <div class="invit__points" data-invit-points role="tablist" aria-label={i.etape}>
         {
           cartes.map((c, n) => (
@@ -532,6 +549,44 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     gap: 8px;
     padding: 10px max(16px, env(safe-area-inset-left, 0px))
       max(12px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  /* Suivre le voyage ne dépend pas de la carte où l'on se trouve : le bouton
+     reste là, sous le pouce, du début à la fin. L'olive de la charte évoque
+     le vert de WhatsApp sans le copier. */
+  .invit__canal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    text-decoration: none;
+    background: var(--olive);
+    color: var(--paper);
+    border-radius: 999px;
+    padding: 12px 22px;
+    font-size: 0.82rem;
+    font-weight: var(--w-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    box-shadow: 0 3px 12px rgba(86, 90, 65, 0.28);
+    transition: background 0.2s;
+  }
+
+  .invit__canal:hover,
+  .invit__canal:focus-visible {
+    background: var(--olive-soft);
+  }
+
+  .invit__canal svg {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 auto;
+  }
+
+  .invit__canalNote {
+    margin: -2px 0 0;
+    font-size: 0.66rem;
+    color: rgba(33, 33, 33, 0.52);
   }
 
   .invit__points {
