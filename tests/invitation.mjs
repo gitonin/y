@@ -261,39 +261,43 @@ try {
         await page.evaluate(() => window.localStorage.getItem('yunma.invitation.yunnan2027')),
         '1'
       );
-      /* La couverture ne demande rien : elle donne envie. L'adresse se
-         demande dès la carte suivante, pour ceux qui ne liront pas la suite,
-         et encore à la dernière, pour ceux qui l'auront lue. */
+      /* L'adresse ne se demande qu'à la fin, une fois le voyage raconté :
+         c'est une invitation à une dégustation, elle se mérite. Les cartes
+         du récit, elles, ne portent qu'un sur-titre et un titre. */
       check(
-        'la couverture ne demande rien',
-        await page.evaluate(() => !!document.querySelector('[data-carte="0"] .invit__champ')),
-        false
-      );
-      check(
-        'l’adresse se demande dès la deuxième carte',
-        await page.evaluate(() => !!document.querySelector('[data-carte="1"] .invit__champ'))
-      );
-      check(
-        'et encore à la dernière',
+        'une seule carte demande l’adresse',
         await page.evaluate(() => document.querySelectorAll('.invit__champ').length),
-        2
+        1
+      );
+      check(
+        'et c’est la dernière',
+        await page.evaluate(() => !!document.querySelector('[data-carte="4"] .invit__champ'))
+      );
+      check(
+        'les cartes du récit n’ont que leur titre',
+        await page.evaluate(() => !!document.querySelector('[data-carte="2"] .invit__texte')),
+        false
       );
       /* Le champ que seul un robot remplit : il ne doit croiser ni le doigt
          ni la tabulation. */
       check(
         'un piège attend les robots, hors du chemin',
         await page.evaluate(() => {
-          const p = document.querySelector('[data-carte="1"] input[name="site"]');
+          const p = document.querySelector('[data-carte="4"] input[name="site"]');
           return !!p && p.tabIndex === -1 && p.getAttribute('aria-hidden') === 'true';
         })
       );
-      /* Suivre le voyage ne dépend pas de la carte où l'on se trouve : le
-         bouton est là du début à la fin. */
+      /* Suivre le voyage ne dépend d'aucune carte : les deux canaux sont là
+         du début à la fin. */
       check(
-        'et l’on peut suivre le voyage à tout moment',
+        'les deux canaux sont là à tout moment',
         await page.evaluate(() => {
-          const a = document.querySelector('.invit__canal');
-          return !!a && a.offsetParent !== null && /whatsapp/.test(a.getAttribute('href') || '');
+          const a = [...document.querySelectorAll('.invit__canal')].filter((x) => x.offsetParent !== null);
+          return (
+            a.length === 2 &&
+            /whatsapp/.test(a[0].getAttribute('href') || '') &&
+            /instagram/.test(a[1].getAttribute('href') || '')
+          );
         })
       );
       check(`aucune erreur (${bruit.length})`, bruit.length, 0);
@@ -405,6 +409,51 @@ try {
       await ctx.close();
     }
 
+    /* Fermer n'est pas renoncer : une bulle prend le relais, sur toutes les
+       pages, et le voyage rouvre d'un doigt. */
+    titre('Une bulle garde le voyage à portée');
+    {
+      const ctx = await nav.newContext();
+      const { page, bruit } = await ouvrir(ctx, '/fr/');
+      await page.waitForSelector('.invit.is-open', { timeout: 8000 });
+      check(
+        'tant que le panneau est ouvert, pas de bulle',
+        await page.evaluate(() => !!document.querySelector('.invit-bulle')),
+        false
+      );
+      await page.evaluate(() => document.querySelector('[data-invit-fermer]').click());
+      await page.waitForSelector('.invit-bulle.is-open', { timeout: 8000 }).catch(() => {});
+      check('refermé, la bulle paraît', await page.evaluate(() => !!document.querySelector('.invit-bulle.is-open')));
+
+      /* Et elle rouvre le voyage, même si on l'a déjà vu. */
+      await page.evaluate(() => document.querySelector('[data-invit-rouvrir]').click());
+      await page.waitForSelector('.invit.is-open', { timeout: 8000 }).catch(() => {});
+      check('et elle le rouvre', await visible(page));
+
+      /* Sur une autre page, où le panneau ne s'ouvre pas de lui-même, elle
+         est là d'emblée : c'est tout son objet. */
+      await page.goto(`${base}/fr/cafes/`, { waitUntil: 'networkidle' });
+      await page.waitForSelector('.invit-bulle.is-open', { timeout: 8000 }).catch(() => {});
+      check(
+        'sur les autres pages aussi',
+        await page.evaluate(() => !!document.querySelector('.invit-bulle.is-open'))
+      );
+
+      /* Sa croix la range pour la visite — pas pour toujours. */
+      await page.evaluate(() => document.querySelector('[data-invit-bulle-fermer]').click());
+      await page.waitForTimeout(700);
+      check('sa croix la range', await page.evaluate(() => !!document.querySelector('.invit-bulle')), false);
+      await page.goto(`${base}/fr/origine/`, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(900);
+      check(
+        'et elle reste rangée le temps de la visite',
+        await page.evaluate(() => !!document.querySelector('.invit-bulle')),
+        false
+      );
+      check(`aucune erreur (${bruit.length})`, bruit.length, 0);
+      await ctx.close();
+    }
+
     titre('Le panneau parle les trois langues');
     for (const lang of LANGUES) {
       const ctx = await nav.newContext();
@@ -437,11 +486,11 @@ try {
       await page.waitForSelector('.invit.is-open', { timeout: 5000 });
       check('un champ demande l’adresse', await page.evaluate(() => !!document.querySelector('.invit__champ')));
 
-      /* Le formulaire est sur la deuxième carte : il faut y aller. */
-      await page.evaluate(() => document.querySelector('[data-point="1"]').click());
+      /* Le formulaire est sur la dernière carte : il faut faire le voyage. */
+      await page.evaluate(() => document.querySelector('[data-point="4"]').click());
       await page.waitForTimeout(700);
-      await page.fill('[data-carte="1"] .invit__champ', 'prospect@exemple.fr');
-      await page.click('[data-carte="1"] .invit__envoi');
+      await page.fill('[data-carte="4"] .invit__champ', 'prospect@exemple.fr');
+      await page.click('[data-carte="4"] .invit__envoi');
       await page.waitForFunction(
         () => {
           const m = document.querySelector('[data-invit-vue="merci"]');
