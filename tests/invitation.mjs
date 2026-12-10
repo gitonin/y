@@ -287,16 +287,19 @@ try {
        d'accueil nue, et le lien du courriel comme celui du partage — qui
        visent la racine — ne montraient rien du tout. */
     titre('Le lien qui vise la racine arrive à bon port');
-    {
-      const ctx = await nav.newContext();
+    for (const [locale, attendu] of [
+      ['fr-FR', '/fr/'],
+      ['en-US', '/en/'],
+    ]) {
+      const ctx = await nav.newContext({ locale });
       const { page, bruit } = await ouvrir(ctx, `/?invitation=${CODE}`);
       await page.waitForSelector('.invit.is-open', { timeout: 8000 }).catch(() => {});
-      check('le renvoi vers la langue garde la marque', await visible(page));
-      check(
-        'et l’on est bien arrivé sur la page française',
-        /\/fr\/$/.test(await page.evaluate(() => window.location.pathname))
-      );
-      check(`aucune erreur (${bruit.length})`, bruit.length, 0);
+      check(`${locale} — le renvoi vers la langue garde la marque`, await visible(page));
+      /* Et il envoie chacun dans sa langue : le panneau d'un visiteur
+         anglophone doit s'ouvrir sur /en/, pas sur le français. */
+      const chemin = await page.evaluate(() => window.location.pathname);
+      check(`${locale} — on arrive sur ${attendu} (${chemin})`, chemin.endsWith(attendu));
+      check(`${locale} — aucune erreur (${bruit.length})`, bruit.length, 0);
       await ctx.close();
     }
 
