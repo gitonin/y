@@ -761,7 +761,9 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     font-size: 0.78rem;
     font-weight: var(--w-semi);
     line-height: 1.25;
-    max-width: 8.5rem;
+    /* Deux lignes, pas trois : au milieu du bas, la bulle a la place, et
+       trois lignes la font paraître bavarde. */
+    max-width: 11.5rem;
   }
 
   .invit-bulle__croix {
