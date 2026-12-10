@@ -203,6 +203,13 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     </div>
 
     <div class="invit__sous">
+      <div class="invit__points" data-invit-points role="tablist" aria-label={i.etape}>
+        {
+          cartes.map((c, n) => (
+            <button class="invit__point" type="button" data-point={n} aria-label={c.titre} />
+          ))
+        }
+      </div>
       <a class="invit__canal" href={WHATSAPP.url} target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path
@@ -213,14 +220,6 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
         <span>{i.whatsapp}</span>
       </a>
       <p class="invit__canalNote">{i.whatsappNote}</p>
-      <div class="invit__points" data-invit-points role="tablist" aria-label={i.etape}>
-        {
-          cartes.map((c, n) => (
-            <button class="invit__point" type="button" data-point={n} aria-label={c.titre} />
-          ))
-        }
-      </div>
-      <p class="invit__glisse" data-invit-glisse>{i.glissez}</p>
     </div>
   </div>
 </template>
@@ -546,7 +545,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     padding: 10px max(16px, env(safe-area-inset-left, 0px))
       max(12px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
   }
@@ -615,21 +614,6 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
 
   .invit__point[data-vu] {
     background: rgba(185, 95, 44, 0.5);
-  }
-
-  .invit__glisse {
-    margin: 0;
-    font-size: 0.66rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: rgba(33, 33, 33, 0.5);
-    transition: opacity 0.4s;
-  }
-
-  .invit__glisse[hidden] {
-    display: block;
-    opacity: 0;
-    pointer-events: none;
   }
 
   .invit:focus {
@@ -701,10 +685,8 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
   const pile = (panneau: HTMLElement, modele: HTMLTemplateElement) => {
     const cartes = [...panneau.querySelectorAll<HTMLElement>('[data-carte]')];
     const points = [...panneau.querySelectorAll<HTMLElement>('[data-point]')];
-    const glisse = panneau.querySelector<HTMLElement>('[data-invit-glisse]');
     const bouge = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let ici = 0;
-    let vus = 0;
 
     const poser = (anime = true) => {
       cartes.forEach((c, n) => {
@@ -722,7 +704,6 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
         p.toggleAttribute('data-ici', n === ici);
         p.toggleAttribute('data-vu', n < ici);
       });
-      if (glisse) glisse.hidden = vus > 0 || ici > 0;
       if (cartes[ici]) preparer?.(cartes[ici]);
       const titre = cartes[ici]?.querySelector('.invit__titre')?.textContent?.trim();
       if (titre) panneau.setAttribute('aria-label', titre);
@@ -734,7 +715,6 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
         poser();
         return;
       }
-      vus++;
       ici = borne;
       poser();
     };
