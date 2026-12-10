@@ -728,6 +728,10 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     right: 0;
     margin-inline: auto;
     width: max-content;
+    /* Assez étroite pour laisser respirer les bords : à pleine largeur, elle
+       passait par-dessus le « défiler » posé contre le bord droit. Le texte
+       tient alors sur deux lignes, ce qui va très bien. */
+    max-width: min(76vw, 17rem);
     bottom: max(14px, env(safe-area-inset-bottom, 0px));
     z-index: 150;
     display: flex;
@@ -739,7 +743,6 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
       0 1px 3px rgba(33, 33, 33, 0.12);
     padding: 5px 8px 5px 5px;
     gap: 6px;
-    max-width: min(92vw, 23rem);
     opacity: 0;
     transform: translateY(10px);
     transition:
