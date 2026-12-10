@@ -360,6 +360,18 @@ try {
       const ctx = await nav.newContext();
       const { page, bruit } = await ouvrir(ctx, `/fr/?invitation=${CODE}`);
       await page.waitForSelector('.invit.is-open', { timeout: 5000 });
+      /* La demande est sur la dernière carte, et c'est voulu : elle vient
+         après le récit, pas avant. Il faut donc y aller. */
+      check(
+        'le champ n’est pas encore là, on est au départ du voyage',
+        await page.evaluate(() => {
+          const c = document.querySelector('.invit__champ');
+          return !!c && c.offsetParent !== null;
+        }),
+        false
+      );
+      await page.evaluate(() => document.querySelector('[data-point="4"]').click());
+      await page.waitForTimeout(700);
       check('un champ demande l’adresse', await page.evaluate(() => !!document.querySelector('.invit__champ')));
       check(
         'et plus aucun courriel pré-rempli',
