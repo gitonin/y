@@ -662,12 +662,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     font-weight: var(--w-semi);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--ink);
-    /* Sans aplat derrière lui, ce mot se pose sur une photographie dont on
-       ne sait rien : un halo de papier le détache, et ne teinte rien. */
-    text-shadow:
-      0 0 10px rgba(239, 235, 226, 0.95),
-      0 0 3px rgba(239, 235, 226, 0.95);
+    color: #fff;
   }
 
   .invit__canaux {
@@ -715,7 +710,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
    * ---------------------------------------------------------------- */
   .invit-bulle {
     position: fixed;
-    right: max(14px, env(safe-area-inset-right, 0px));
+    left: 50%;
     bottom: max(14px, env(safe-area-inset-bottom, 0px));
     z-index: 150;
     display: flex;
@@ -728,7 +723,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     padding: 5px 6px 5px 5px;
     gap: 2px;
     opacity: 0;
-    transform: translateY(10px);
+    transform: translate(-50%, 10px);
     transition:
       opacity 0.4s ease,
       transform 0.4s ease;
@@ -736,7 +731,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
 
   .invit-bulle.is-open {
     opacity: 1;
-    transform: none;
+    transform: translateX(-50%);
   }
 
   .invit-bulle__ouvrir {
@@ -808,15 +803,18 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     margin-bottom: 2px;
   }
 
+  /* Blanc plein pour la carte où l'on est, filet blanc pour les autres :
+     deux états suffisent à dire où l'on en est, et rien ne vient se poser
+     sur la photographie du fond. */
   .invit__point {
     appearance: none;
-    border: 0;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.85);
     padding: 0;
-    width: 7px;
-    height: 7px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: rgba(33, 33, 33, 0.3);
-    box-shadow: 0 0 0 2px rgba(239, 235, 226, 0.7);
+    background: transparent;
     cursor: pointer;
     transition:
       background 0.3s,
@@ -824,12 +822,9 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
   }
 
   .invit__point[data-ici] {
-    background: var(--accent);
-    transform: scale(1.3);
-  }
-
-  .invit__point[data-vu] {
-    background: rgba(185, 95, 44, 0.5);
+    background: #fff;
+    border-color: #fff;
+    transform: scale(1.25);
   }
 
   .invit:focus {
