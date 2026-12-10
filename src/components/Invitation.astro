@@ -50,9 +50,6 @@ const PHOTOS: PhotoName[] = [
 
 const cartes = i.cartes;
 const dernier = cartes.length - 1;
-const enLigne = !!INVITATION.url;
-const lienMail = `mailto:${SITE.email}?subject=${encodeURIComponent(i.sujet)}`;
-
 /* Le lien qu'on partage ouvre le voyage chez celui qui le reçoit, et non la
    page d'accueil : c'est tout l'objet du partage. */
 const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
@@ -133,31 +130,33 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
                       <p class="label invit__sur">{c.sur}</p>
                       <h2 class="invit__titre">{c.titre}</h2>
                       <p class="invit__texte">{n === 0 ? i.appel : c.texte}</p>
-                      {enLigne ? (
-                        <form class="invit__form" data-invit-form>
-                          <label class="visually-hidden" for={`invit-mail-${n}`}>
-                            {i.champLabel}
-                          </label>
-                          <input
-                            class="invit__champ"
-                            id={`invit-mail-${n}`}
-                            name="email"
-                            type="email"
-                            required
-                            autocomplete="email"
-                            placeholder={i.placeholder}
-                          />
-                          <button class="btn invit__envoi" type="submit">
-                            {i.cta}
-                          </button>
-                        </form>
-                      ) : (
-                        <p class="invit__form">
-                          <a class="btn invit__envoi" href={lienMail}>
-                            {i.cta}
-                          </a>
-                        </p>
-                      )}
+                      <form class="invit__form" data-invit-form>
+                        <label class="visually-hidden" for={`invit-mail-${n}`}>
+                          {i.champLabel}
+                        </label>
+                        <input
+                          class="invit__champ"
+                          id={`invit-mail-${n}`}
+                          name="email"
+                          type="email"
+                          required
+                          autocomplete="email"
+                          placeholder={i.placeholder}
+                        />
+                        <button class="btn invit__envoi" type="submit">
+                          {i.cta}
+                        </button>
+                        {/* Le champ que seul un robot remplit. Il est hors du
+                            parcours du doigt comme de celui du clavier. */}
+                        <input
+                          class="visually-hidden"
+                          type="text"
+                          name="site"
+                          tabindex="-1"
+                          autocomplete="off"
+                          aria-hidden="true"
+                        />
+                      </form>
                       <p class="invit__note" data-invit-reponse>
                         {i.note}
                       </p>
@@ -851,6 +850,9 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     const titre = carte.querySelector<HTMLElement>(
       '[data-invit-vue]:not([hidden]) .invit__titre, .invit__titre'
     );
+    const texte = carte.querySelector<HTMLElement>(
+      '[data-invit-vue]:not([hidden]) .invit__texte, .invit__texte'
+    );
     if (!photo) return null;
 
     const L = 1080;
@@ -891,6 +893,18 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
       for (const l of lignes(g, (titre.textContent || '').trim(), L - marge * 2)) {
         g.fillText(l, marge, y);
         y += 78;
+      }
+    }
+
+    /* Le mot qui suit : sans lui, celui qui croise l'image dans une story
+       voit une belle montagne et ne sait pas ce qu'on lui propose. */
+    if (texte) {
+      y += 14;
+      g.fillStyle = 'rgba(33,33,33,.72)';
+      g.font = `400 34px ${SANS}`;
+      for (const l of lignes(g, (texte.textContent || '').trim(), L - marge * 2)) {
+        g.fillText(l, marge, y);
+        y += 46;
       }
     }
 
@@ -1027,6 +1041,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
                 email: champ.value,
                 langue: d.langue,
                 invitation: d.code,
+                site: form.querySelector<HTMLInputElement>('input[name="site"]')?.value ?? '',
               }),
             });
             if (!res.ok) throw new Error(String(res.status));

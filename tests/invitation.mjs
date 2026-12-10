@@ -168,18 +168,49 @@ try {
     };
     const visible = (page) => page.evaluate(() => !!document.querySelector('.invit'));
 
-    titre('Un visiteur ordinaire ne voit rien');
+    /* L'invitation ne se mérite plus : elle s'ouvre pour tout le monde, sur
+       l'accueil, une fois par appareil. Celui qui arrive par yunma.fr doit la
+       voir comme celui qui vient du courriel — et comme il n'y a plus de
+       marque à effacer dans l'adresse, le lien qu'on recopie reste entier. */
+    titre('L’invitation s’ouvre pour tout le monde, une fois');
     {
       const ctx = await nav.newContext();
       const { page, bruit } = await ouvrir(ctx, '/fr/');
-      await page.waitForTimeout(400);
-      check('aucun panneau ne s’ouvre', await visible(page), false);
+      await page.waitForSelector('.invit.is-open', { timeout: 8000 }).catch(() => {});
+      check('sans rien dans l’adresse, elle s’ouvre', await visible(page));
       check(
-        'le corps n’est pas verrouillé',
-        await page.evaluate(() => document.body.classList.contains('is-locked')),
-        false
+        'le corps est verrouillé derrière',
+        await page.evaluate(() => document.body.classList.contains('is-locked'))
       );
-      check('rien n’est gardé sur l’appareil', await page.evaluate(() => window.localStorage.length), 0);
+      check(
+        'l’adresse est restée entière',
+        await page.evaluate(() => window.location.pathname + window.location.search),
+        '/fr/'
+      );
+
+      /* Une fois vue, on ne la remontre pas : une invitation n'est pas un
+         péage, et l'on revient sur un site pour y acheter du café. */
+      await page.goto(`${base}/fr/`, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(600);
+      check('revenir ne la remontre pas', await visible(page), false);
+      check(`aucune erreur (${bruit.length})`, bruit.length, 0);
+      await ctx.close();
+    }
+
+    titre('Mais pas devant quelqu’un qui vient acheter');
+    {
+      const ctx = await nav.newContext();
+      const { page, bruit } = await ouvrir(ctx, '/fr/cafes/');
+      await page.waitForTimeout(800);
+      /* Quelqu'un qui cherche un café et tombe sur la boutique vient acheter,
+         pas voyager : on ne lui barre pas la route. */
+      check('sur une autre page, rien ne s’ouvre', await visible(page), false);
+      check('et rien n’est gardé sur l’appareil', await page.evaluate(() => window.localStorage.length), 0);
+      /* La marque, elle, ouvre le panneau n'importe où : c'est ce qui permet
+         de l'essayer ailleurs que sur l'accueil. */
+      await page.goto(`${base}/fr/cafes/?invitation=${CODE}`, { waitUntil: 'networkidle' });
+      await page.waitForSelector('.invit.is-open', { timeout: 8000 }).catch(() => {});
+      check('sauf si on la demande expressément', await visible(page));
       check(`aucune erreur (${bruit.length})`, bruit.length, 0);
       await ctx.close();
     }
@@ -230,18 +261,29 @@ try {
         await page.evaluate(() => window.localStorage.getItem('yunma.invitation.yunnan2027')),
         '1'
       );
-      /* Tant que le service n'est pas configuré, c'est un courriel pré-rempli
-         — un formulaire qui avale les adresses sans les garder serait pire
-         que pas de formulaire du tout. */
-      const lien = await page.evaluate(() => {
-        const a = document.querySelector('.invit__envoi');
-        return a ? a.getAttribute('href') : null;
-      });
+      /* L'adresse se demande dès la première carte, pour ceux qui ne liront
+         pas la suite, et encore à la dernière, pour ceux qui l'auront lue. */
       check(
-        'le bouton ouvre un courriel pré-rempli',
-        !!lien && lien.startsWith('mailto:') && lien.includes('subject=')
+        'l’adresse se demande dès la première carte',
+        await page.evaluate(() => {
+          const c = document.querySelector('[data-carte="0"] .invit__champ');
+          return !!c && c.offsetParent !== null;
+        })
       );
-      check('et aucun champ ne demande d’adresse', await page.evaluate(() => !!document.querySelector('.invit__champ')), false);
+      check(
+        'et aussi à la dernière',
+        await page.evaluate(() => document.querySelectorAll('.invit__champ').length),
+        2
+      );
+      /* Le champ que seul un robot remplit : il ne doit croiser ni le doigt
+         ni la tabulation. */
+      check(
+        'un piège attend les robots, hors du chemin',
+        await page.evaluate(() => {
+          const p = document.querySelector('[data-carte="0"] input[name="site"]');
+          return !!p && p.tabIndex === -1 && p.getAttribute('aria-hidden') === 'true';
+        })
+      );
       check(`aucune erreur (${bruit.length})`, bruit.length, 0);
 
       titre('On en sort, et il ne revient pas');
@@ -381,27 +423,7 @@ try {
       const ctx = await nav.newContext();
       const { page, bruit } = await ouvrir(ctx, `/fr/?invitation=${CODE}`);
       await page.waitForSelector('.invit.is-open', { timeout: 5000 });
-      /* La demande est sur la dernière carte, et c'est voulu : elle vient
-         après le récit, pas avant. Il faut donc y aller. */
-      check(
-        'le champ n’est pas encore là, on est au départ du voyage',
-        await page.evaluate(() => {
-          const c = document.querySelector('.invit__champ');
-          return !!c && c.offsetParent !== null;
-        }),
-        false
-      );
-      await page.evaluate(() => document.querySelector('[data-point="4"]').click());
-      await page.waitForTimeout(700);
       check('un champ demande l’adresse', await page.evaluate(() => !!document.querySelector('.invit__champ')));
-      check(
-        'et plus aucun courriel pré-rempli',
-        await page.evaluate(() => {
-          const a = document.querySelector('.invit__envoi');
-          return !!a && a.tagName === 'A';
-        }),
-        false
-      );
 
       await page.fill('.invit__champ', 'prospect@exemple.fr');
       await page.click('.invit__envoi');

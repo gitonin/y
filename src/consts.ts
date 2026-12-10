@@ -80,7 +80,11 @@ export const LISTE_ATTENTE = {
  */
 export const INVITATION = {
   code: import.meta.env.PUBLIC_INVITATION_CODE || 'yunnan2027',
-  url: import.meta.env.PUBLIC_INVITATION_URL || '',
+  /* Par défaut, le petit script déposé à côté du site : il écrit les adresses
+     dans un fichier texte, une par ligne, qu'on ouvre par FTP et qu'on
+     recopie. Voir `public/invitation.php`. Un aperçu sur GitHub Pages ne sait
+     pas exécuter PHP : l'envoi y échouera, et c'est normal. */
+  url: import.meta.env.PUBLIC_INVITATION_URL || '/invitation.php',
   opaque: (import.meta.env.PUBLIC_INVITATION_OPAQUE || '') === '1',
 };
 
