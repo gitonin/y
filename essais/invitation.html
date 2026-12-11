@@ -33,7 +33,15 @@
     --fs-label: 0.6875rem;
     --tracking-label: 0.15em;
     --radius: 2px;
+    /* Les arrondis de l'invitation : elle n'est pas une page du site, c'est un
+       objet posé dessus, et l'arrondi le dit. */
+    --r-feuille: 20px;
+    --r-bloc: 12px;
+    --r-bouton: 10px;
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    /* Vif au départ, posé à l'arrivée : c'est ce qui donne l'impression que la
+       feuille a du poids, et non qu'elle est tirée au cordeau. */
+    --ease-feuille: cubic-bezier(0.22, 0.82, 0.22, 1);
   }
   * , *::before, *::after { box-sizing: border-box; }
   body {
@@ -94,19 +102,19 @@
     position: fixed;
     /* La position se règle en haut de la page d'essai : à droite, la
        signature qui défile se lit sur toute sa partie gauche. */
-    left: var(--b-gauche, auto);
-    right: var(--b-droite, 14px);
-    margin-inline: var(--b-marge, 0);
+    left: var(--b-gauche, 0);
+    right: var(--b-droite, 0);
+    margin-inline: var(--b-marge, auto);
     bottom: max(14px, env(safe-area-inset-bottom, 0px));
     z-index: 120;
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    padding: 6px 12px 6px 6px;
+    padding: 6px 14px 6px 6px;
     background: var(--white);
     color: var(--ink);
     border: 1px solid var(--line);
-    border-radius: var(--radius);
+    border-radius: 999px;
     box-shadow: 0 6px 22px rgba(33, 33, 33, 0.14);
     font: inherit;
     cursor: pointer;
@@ -118,7 +126,7 @@
   .invitb { width: max-content; max-width: calc(100% - 28px); }
   .invitb__vue {
     width: 32px; height: 32px; display: block; object-fit: cover;
-    border-radius: var(--radius); flex: none;
+    border-radius: 999px; flex: none;
   }
   .invitb__mot {
     font-size: var(--fs-label);
@@ -139,6 +147,9 @@
     transition: opacity 0.26s ease;
   }
   .invit.is-open { opacity: 1; }
+  /* Le fond s'efface en même temps que la feuille se referme, pas avant. */
+  .invit.se-ferme { opacity: 1; transition: opacity 0.42s ease 0.1s; }
+  .invit.se-ferme:not(.is-open) { opacity: 0; }
   .invit[hidden] { display: none; }
 
   /* Elle dépasse par le bas : le bord inférieur n'est pas là, et l'on voit
@@ -150,7 +161,7 @@
     margin-inline: auto;
     width: min(100% - 24px, 30rem);
     background: var(--white);
-    border-radius: var(--radius);
+    border-radius: var(--r-feuille) var(--r-feuille) 0 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
@@ -169,7 +180,7 @@
     width: 36px; height: 36px;
     display: inline-flex; align-items: center; justify-content: center;
     background: var(--white); color: var(--ink);
-    border: 1px solid var(--line); border-radius: var(--radius);
+    border: 1px solid var(--line); border-radius: 999px;
     cursor: pointer;
   }
   .invit__rond svg { width: 17px; height: 17px; }
@@ -183,7 +194,7 @@
   }
   .invit__photo {
     display: block; width: 100%; height: auto;
-    aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius);
+    aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-bloc);
   }
   .invit__bloc > * { margin: 0; }
   .invit__sur { margin-bottom: 0.7rem; }
@@ -204,7 +215,7 @@
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
     padding: 0.7rem 0.6rem;
     background: var(--accent-deep); color: var(--white);
-    border: 1px solid var(--accent-deep); border-radius: var(--radius);
+    border: 1px solid var(--accent-deep); border-radius: var(--r-bouton);
     text-decoration: none;
     font-size: var(--fs-label); letter-spacing: var(--tracking-label);
     text-transform: uppercase; font-weight: var(--w-medium);
@@ -220,14 +231,14 @@
   .invit__champ {
     width: 100%; padding: 0.85rem 0.9rem;
     background: var(--white); color: var(--ink);
-    border: 1px solid var(--line); border-radius: var(--radius);
+    border: 1px solid var(--line); border-radius: var(--r-bouton);
     font: inherit;
   }
   .invit__champ:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .btn {
     width: 100%; padding: 1.05em 1.5em;
     background: var(--accent-deep); color: var(--paper);
-    border: 1px solid var(--accent-deep); border-radius: var(--radius);
+    border: 1px solid var(--accent-deep); border-radius: var(--r-bouton);
     font-size: var(--fs-label); letter-spacing: var(--tracking-label);
     text-transform: uppercase; font-weight: var(--w-medium);
     cursor: pointer;
@@ -258,13 +269,74 @@
     50% { transform: translateY(2px); }
   }
 
-  /* Étape 1 : le contenu apparaît en fondu, vite. L'étendue du bouton vers la
-     feuille, c'est l'étape 2. */
-  .invit__feuille > * { opacity: 0; transition: opacity 0.3s ease 0.06s; }
-  .invit.is-open .invit__feuille > * { opacity: 1; }
+  /* ---------- le mouvement ----------
+   * Le bouton ne disparaît pas pour laisser place à une feuille : c'est lui
+   * qui s'étend jusqu'à le devenir. Un seul objet blanc, dont on anime la
+   * place et la taille — jamais l'échelle, qui étirerait les lettres et les
+   * photographies. Le contenu monte en fondu derrière, décalé d'un bloc à
+   * l'autre, pendant que la feuille finit de s'ouvrir.
+   */
+  .invit__feuille {
+    transition:
+      top 0.44s var(--ease-feuille), left 0.44s var(--ease-feuille),
+      width 0.44s var(--ease-feuille), height 0.44s var(--ease-feuille),
+      /* L'arrondi rejoint celui de la feuille bien avant la fin : sans cela,
+         on regarde une pilule s'étirer pendant la moitié du mouvement. */
+      border-radius 0.3s var(--ease-out-expo);
+  }
+  /* Tant qu'elle bouge, rien ne défile et rien ne déborde : on verrait le
+     texte se recomposer à chaque image. */
+  .invit.en-mouvement .invit__feuille { overflow: hidden; }
 
+  .invit__outils,
+  .invit__corps > *,
+  .invit__suite {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  .invit.is-open .invit__outils,
+  .invit.is-open .invit__corps > *,
+  .invit.is-open .invit__suite {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.34s ease var(--retard, 0s),
+      transform 0.46s var(--ease-out-expo) var(--retard, 0s);
+  }
+  /* Le décalage : la feuille s'ouvre d'abord, le contenu suit bloc par bloc.
+     Quarante millisecondes entre deux — assez pour qu'on le sente, trop peu
+     pour qu'on attende. */
+  .invit__outils { --retard: 0.26s; }
+  .invit__corps > *:nth-child(1) { --retard: 0.14s; }
+  .invit__corps > *:nth-child(2) { --retard: 0.18s; }
+  .invit__corps > *:nth-child(3) { --retard: 0.22s; }
+  .invit__corps > *:nth-child(4) { --retard: 0.26s; }
+  .invit__corps > *:nth-child(5) { --retard: 0.3s; }
+  .invit__suite { --retard: 0.38s; }
+
+  /* À la fermeture, le contenu s'efface vite : la feuille doit se refermer
+     sur du blanc, sinon on voit les lettres rentrer dans le bouton. */
+  .invit.se-ferme .invit__outils,
+  .invit.se-ferme .invit__corps > *,
+  .invit.se-ferme .invit__suite {
+    opacity: 0;
+    transform: none;
+    transition: opacity 0.13s ease;
+  }
+
+  /* Le bouton s'efface sur place pendant que la feuille part de lui : deux
+     objets superposés une fraction de seconde, et l'on ne voit qu'un
+     mouvement. */
+  .invitb { transition: opacity 0.18s ease, transform 0.4s var(--ease-out-expo); }
+
+  /* Qui a demandé moins de mouvement n'a rien à voir s'étendre : la feuille
+     est là, et c'est tout. */
   @media (prefers-reduced-motion: reduce) {
     .sig__piste, .invit__suite span { animation: none; }
+    .invit__feuille, .invitb { transition: none; }
+    .invit.is-open .invit__outils,
+    .invit.is-open .invit__corps > *,
+    .invit.is-open .invit__suite { transition: opacity 0.2s ease; transform: none; }
   }
 </style>
 </head>
@@ -281,14 +353,14 @@
     <div class="faux__reglage">
       <span class="label">Position du bouton</span>
       <label><input type="radio" name="pos" value="gauche"> à gauche</label>
-      <label><input type="radio" name="pos" value="centre"> au centre</label>
-      <label><input type="radio" name="pos" value="droite" checked> à droite</label>
+      <label><input type="radio" name="pos" value="centre" checked> au centre</label>
+      <label><input type="radio" name="pos" value="droite"> à droite</label>
     </div>
     <div class="faux__note">
-      Étape 1 — le dessin : largeur et couleur du bouton, air et corps des
-      textes dans la feuille, taille des deux canaux, rouille commune à tous
-      les boutons, et la feuille qui dépasse par le bas avec sa flèche.
-      L'ouverture est ici une simple apparition : l'animation vient après.
+      Étape 2 — le mouvement : le bouton s'étend jusqu'à devenir la feuille,
+      en 0,44 s, et le contenu monte en fondu bloc par bloc pendant qu'elle
+      finit de s'ouvrir. À la fermeture, le contenu s'efface d'abord et la
+      feuille se referme sur le bouton. Ouvrez et refermez plusieurs fois.
     </div>
   </div>
   <div class="sig" aria-hidden="true">
@@ -395,21 +467,97 @@
 
   requestAnimationFrame(() => bouton.classList.add('is-open'));
 
+  const DUREE = 460; // la feuille met 0,44 s : on attend un souffle de plus
+  const doux = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Où la feuille va, mesuré sur elle-même : on la laisse d'abord se placer
+     selon la feuille de style, on note le rectangle, et c'est vers celui-là
+     qu'on l'emmène. Rien n'est écrit en dur, donc rien n'est à corriger quand
+     l'écran change de taille. */
+  const poserFeuille = (r) => {
+    feuille.style.top = r.top + 'px';
+    feuille.style.left = r.left + 'px';
+    feuille.style.width = r.width + 'px';
+    feuille.style.height = r.height + 'px';
+  };
+
   const ouvrir = () => {
+    const depart = bouton.getBoundingClientRect();
     panneau.hidden = false;
     document.body.classList.add('is-locked');
     bouton.classList.remove('is-open');
-    requestAnimationFrame(() => panneau.classList.add('is-open'));
+
+    if (!doux()) {
+      panneau.classList.add('is-open');
+      return;
+    }
+
+    const cible = feuille.getBoundingClientRect();
+    panneau.classList.add('en-mouvement');
+
+    /* Le départ est posé sans transition, puis relâché à l'image suivante :
+       sans ce temps d'arrêt, le navigateur ne voit qu'un seul état et il n'y
+       a rien à animer. */
+    feuille.style.transition = 'none';
+    feuille.style.right = 'auto';
+    feuille.style.bottom = 'auto';
+    feuille.style.marginInline = '0';
+    feuille.style.borderRadius = '999px';
+    poserFeuille(depart);
+    void feuille.offsetHeight;
+    feuille.style.transition = '';
+
+    requestAnimationFrame(() => {
+      panneau.classList.add('is-open');
+      feuille.style.borderRadius = 'var(--r-feuille) var(--r-feuille) 0 0';
+      poserFeuille(cible);
+    });
+
+    /* Une fois arrivée, on lui rend sa place : elle redevient une feuille que
+       la feuille de style gouverne, et non un rectangle figé en pixels. */
+    window.setTimeout(() => {
+      feuille.removeAttribute('style');
+      panneau.classList.remove('en-mouvement');
+    }, DUREE);
   };
+
   const fermer = () => {
-    panneau.classList.remove('is-open');
     document.body.classList.remove('is-locked');
+    bouton.classList.add('is-open');
+
+    if (!doux()) {
+      panneau.classList.remove('is-open');
+      panneau.hidden = true;
+      return;
+    }
+
+    /* Le contenu s'efface d'abord, et seulement ensuite la feuille se referme
+       sur le bouton : une feuille qui rentre avec son texte dedans donne une
+       image qu'aucun écran ne rend bien. */
+    panneau.classList.add('se-ferme');
+    const arrivee = bouton.getBoundingClientRect();
+
+    window.setTimeout(() => {
+      const ici = feuille.getBoundingClientRect();
+      panneau.classList.add('en-mouvement');
+      feuille.style.transition = 'none';
+      feuille.style.right = 'auto';
+      feuille.style.bottom = 'auto';
+      feuille.style.marginInline = '0';
+      poserFeuille(ici);
+      void feuille.offsetHeight;
+      feuille.style.transition = '';
+      feuille.style.borderRadius = '999px';
+      poserFeuille(arrivee);
+      panneau.classList.remove('is-open');
+    }, 130);
+
     window.setTimeout(() => {
       panneau.hidden = true;
+      feuille.removeAttribute('style');
       feuille.scrollTop = 0;
-      panneau.classList.remove('est-descendu');
-      bouton.classList.add('is-open');
-    }, 280);
+      panneau.classList.remove('est-descendu', 'se-ferme', 'en-mouvement');
+    }, 130 + DUREE);
   };
 
   bouton.addEventListener('click', ouvrir);
