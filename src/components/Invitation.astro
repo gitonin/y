@@ -26,7 +26,7 @@
  */
 import { INVITATION, SITE, WHATSAPP } from '../consts';
 import type { Lang } from '../i18n/utils';
-import { useTranslations, asset } from '../i18n/utils';
+import { useTranslations, asset, route } from '../i18n/utils';
 import Photo from './Photo.astro';
 import type { PhotoName } from '../data/photos';
 
@@ -182,6 +182,13 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
                       {/* Vide, et masquée : elle ne paraît que si
                           l'enregistrement échoue. */}
                       <p class="invit__note" data-invit-reponse hidden />
+                      {/* Une adresse est une donnée personnelle : on dit où
+                          l'on explique ce qu'on en fait, sans alourdir le
+                          panneau. La section « Données personnelles » des
+                          mentions légales le détaille. */}
+                      <a class="invit__confid" href={route(lang, 'mentions')}>
+                        {i.confidentialite}
+                      </a>
                     </div>
 
                     <div data-invit-vue="merci" hidden>
@@ -496,6 +503,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
   .invit__carte--nu .invit__sur,
   .invit__carte--nu .invit__titre,
   .invit__carte--nu .invit__texte,
+  .invit__carte--nu .invit__confid,
   .invit__carte--nu .invit__note {
     text-shadow:
       0 0 14px rgba(239, 235, 226, 0.95),
@@ -616,6 +624,22 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
 
   .invit__note[data-erreur] {
     color: var(--accent-deep);
+  }
+
+  .invit__confid {
+    align-self: flex-start;
+    margin-top: -1px;
+    font-size: 0.68rem;
+    color: rgba(33, 33, 33, 0.62);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(33, 33, 33, 0.28);
+    padding-bottom: 1px;
+  }
+
+  .invit__confid:hover,
+  .invit__confid:focus-visible {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
   }
 
   .invit__actions {
