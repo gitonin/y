@@ -83,12 +83,14 @@ export const LISTE_ATTENTE = {
  * numéro ni le nôtre. À ne pas confondre avec une liste de diffusion, qui
  * n'atteint que les gens ayant déjà notre numéro dans leur répertoire.
  *
- * L'adresse ci-dessous est un leurre tant que la chaîne n'existe pas :
- * renseignez PUBLIC_WHATSAPP_URL le jour où elle est créée, et le bouton
- * mènera au bon endroit sans rien changer d'autre.
+ * La chaîne existe depuis le 11 décembre 2026 : son adresse est ci-dessous.
+ * PUBLIC_WHATSAPP_URL permet d'en viser une autre sans toucher au code — un
+ * essai, ou le jour où la chaîne serait refaite.
  */
 export const WHATSAPP = {
-  url: import.meta.env.PUBLIC_WHATSAPP_URL || 'https://whatsapp.com/channel/0000000000000000000000',
+  url:
+    import.meta.env.PUBLIC_WHATSAPP_URL ||
+    'https://whatsapp.com/channel/0029VbAjkvW2f3EIddDYi81W',
 };
 
 export const INVITATION = {
