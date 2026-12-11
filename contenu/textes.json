@@ -541,7 +541,7 @@
           },
           {
             "sur": "À notre retour",
-            "titre": "Inscrivez-vous pour une dégustation",
+            "titre": "Inscrivez-vous pour une dégustation offerte à notre retour :",
             "texte": "Les étapes du voyage, puis l’invitation à goûter."
           }
         ],
@@ -553,8 +553,7 @@
         "rouvrir": "Rouvrir l’invitation",
         "champLabel": "Votre adresse électronique",
         "placeholder": "votre adresse",
-        "cta": "Être de la dégustation",
-        "note": "Un message par étape du voyage. Rien d’autre, et une désinscription en un clic.",
+        "cta": "Prévenez-moi",
         "sujet": "Je veux suivre le voyage au Yunnan",
         "erreur": "L’enregistrement n’a pas abouti. Réessayez dans un instant, ou écrivez-nous.",
         "confirmeSur": "C’est noté",
@@ -1110,7 +1109,7 @@
           },
           {
             "sur": "When we’re back",
-            "titre": "Sign up for a tasting",
+            "titre": "Sign up for a free tasting when we’re back:",
             "texte": "Each leg of the journey, then the invitation to taste."
           }
         ],
@@ -1122,8 +1121,7 @@
         "rouvrir": "Reopen the invitation",
         "champLabel": "Your email address",
         "placeholder": "your address",
-        "cta": "Join the tasting",
-        "note": "One message for each leg of the journey. Nothing else, and one click to leave.",
+        "cta": "Let me know",
         "sujet": "I’d like to follow the journey to Yunnan",
         "erreur": "That didn’t go through. Try again in a moment, or write to us.",
         "confirmeSur": "You’re on the list",
@@ -1679,7 +1677,7 @@
           },
           {
             "sur": "归来之时",
-            "titre": "报名参加品鉴",
+            "titre": "报名参加归来后的免费品鉴：",
             "texte": "旅程的每一站，以及品鉴邀请。"
           }
         ],
@@ -1691,8 +1689,7 @@
         "rouvrir": "重新打开邀请",
         "champLabel": "您的电子邮箱",
         "placeholder": "您的邮箱",
-        "cta": "参加品鉴",
-        "note": "旅程每到一站，来信一封。仅此而已，随时可退订。",
+        "cta": "通知我",
         "sujet": "我想跟随云南之行",
         "erreur": "提交未成功。请稍后重试，或直接写信给我们。",
         "confirmeSur": "已记下",

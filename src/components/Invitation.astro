@@ -128,7 +128,6 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
             <article
               class:list={['invit__carte', !PHOTOS[n] && 'invit__carte--nu']}
               data-carte={n}
-              data-texte={c.texte}
             >
               {
                 PHOTOS[n] && (
@@ -149,10 +148,10 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
               <div class="invit__plaque">
                 {DEMANDE.includes(n) ? (
                   <>
+                    {/* Le titre, et la demande. Ni sur-titre ni explication :
+                        à ce point du voyage, tout a été dit. */}
                     <div data-invit-vue="demande">
-                      <p class="label invit__sur">{c.sur}</p>
                       <h2 class="invit__titre">{c.titre}</h2>
-                      <p class="invit__texte">{c.texte}</p>
                       <form class="invit__form" data-invit-form>
                         <label class="visually-hidden" for={`invit-mail-${n}`}>
                           {i.champLabel}
@@ -180,9 +179,9 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
                           aria-hidden="true"
                         />
                       </form>
-                      <p class="invit__note" data-invit-reponse>
-                        {i.note}
-                      </p>
+                      {/* Vide, et masquée : elle ne paraît que si
+                          l'enregistrement échoue. */}
+                      <p class="invit__note" data-invit-reponse hidden />
                     </div>
 
                     <div data-invit-vue="merci" hidden>
@@ -256,9 +255,15 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
       dans un coin, et sa croix la range jusqu'à la prochaine visite. */}
   <div class="invit-bulle" data-invit-bulle>
     <button class="invit-bulle__ouvrir" type="button" data-invit-rouvrir aria-label={i.rouvrir}>
-      {/* Les crêtes brumeuses sont superbes en grand et grises en petit : la
-          vignette prend les cerises, qui se reconnaissent à quarante points. */}
-      <Photo name="cerises-branche-02" lang={lang} decorative class="invit-bulle__vue" sizes="52px" />
+      {/* Deux visages se reconnaissent à quarante points mieux qu'un
+          paysage, et disent qui invite. */}
+      <Photo
+        name="fondateurs-mer-de-nuages"
+        lang={lang}
+        decorative
+        class="invit-bulle__vue"
+        sizes="52px"
+      />
       <span class="invit-bulle__mot">{i.bulle}</span>
     </button>
     <button
@@ -1373,6 +1378,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
           if (reponse) {
             reponse.textContent = d.ko ?? '';
             reponse.setAttribute('data-erreur', '');
+            reponse.hidden = false;
           }
           if (bouton) bouton.disabled = false;
         }
