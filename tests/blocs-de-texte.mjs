@@ -29,6 +29,7 @@ import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, extname, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sansInvitation } from './visiteur.mjs';
 
 const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(RACINE, 'dist');
@@ -76,7 +77,7 @@ const PAGES = [
 ];
 
 serveur.listen(PORT);
-const navigateur = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+const navigateur = sansInvitation(await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }));
 
 for (const largeur of [390, 1280]) {
   console.log(`\n— ${largeur} px`);

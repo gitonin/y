@@ -27,6 +27,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync, statSync, rmSync } from 'node:fs';
 import { join, extname, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sansInvitation } from './visiteur.mjs';
 
 const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENU = join(RACINE, 'contenu', 'produits.json');
@@ -250,7 +251,7 @@ try {
     });
     await new Promise((r) => serveur.listen(PORT, r));
 
-    const nav = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+    const nav = sansInvitation(await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }));
     const page = await nav.newPage();
     await page.goto(`http://localhost:${PORT}/fr/cafes/${EPUISE}/`, { waitUntil: 'networkidle' });
 

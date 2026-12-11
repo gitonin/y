@@ -25,6 +25,7 @@ import { readFile } from 'node:fs/promises';
 import { existsSync, rmSync } from 'node:fs';
 import { join, extname, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sansInvitation } from './visiteur.mjs';
 
 const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SORTIE = 'dist-stock';
@@ -75,7 +76,7 @@ const main = async () => {
   });
   await new Promise((r) => serveur.listen(PORT, r));
 
-  const nav = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const nav = sansInvitation(await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }));
 
   /* Ouvre une page dont les appels à Shopify sont joués par `repondre`.
      `repondre` reçoit les identifiants demandés et rend soit une réponse, soit

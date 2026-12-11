@@ -21,6 +21,7 @@ import { readFile } from 'node:fs/promises';
 import { readFileSync, rmSync } from 'node:fs';
 import { join, extname, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sansInvitation } from './visiteur.mjs';
 
 const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SORTIE = 'dist-cgv';
@@ -82,7 +83,7 @@ const main = async () => {
   });
   await new Promise((r) => serveur.listen(PORT, r));
 
-  const nav = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const nav = sansInvitation(await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }));
 
   try {
     titre('Les deux documents existent dans les trois langues');

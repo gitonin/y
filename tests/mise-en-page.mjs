@@ -30,6 +30,7 @@ import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, extname, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sansInvitation } from './visiteur.mjs';
 
 const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(RACINE, 'dist');
@@ -65,7 +66,7 @@ const contraste = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 const ENCRE = lum(33, 33, 33);
 
 serveur.listen(PORT);
-const navigateur = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+const navigateur = sansInvitation(await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }));
 
 /* --------------------------------- 1. le titre de l'accueil et celui des autres pages */
 titre('Le titre de l’accueil se cale comme celui des autres pages');

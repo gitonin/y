@@ -23,6 +23,7 @@ import { readFile } from 'node:fs/promises';
 import { readFileSync, rmSync } from 'node:fs';
 import { join, extname, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sansInvitation } from './visiteur.mjs';
 
 const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 4404;
@@ -68,7 +69,7 @@ const main = async () => {
   try { ({ chromium } = await import('playwright')); }
   catch { console.log('\nPlaywright est absent — contrôle ignoré.'); return; }
 
-  const nav = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const nav = sansInvitation(await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }));
   let serveur;
 
   const remplirEtEnvoyer = async (page) => {

@@ -2,12 +2,22 @@
  * Vérifie le parcours d'achat dans un vrai navigateur : prix affichés, choix du
  * format, panier, quantités, persistance, et cohérence entre les trois langues.
  *
- *   npm run build
  *   npm i -D playwright        (une seule fois)
  *   node tests/boutique.mjs
  *
- * Le site est servi depuis dist/ : ce sont les pages réellement publiées qui
- * sont testées, pas un rendu de développement.
+ * Ce contrôle construit son propre dossier, et sans identifiants de boutique.
+ * Il juge donc le panier de démonstration : celui qui tient dans l'appareil,
+ * sans aller-retour réseau. C'est voulu, pour deux raisons. Il reste
+ * reproductible — l'ordre des lignes, les montants et le compteur ne
+ * dépendent plus de ce que Shopify renvoie ce jour-là ; et il peut tourner
+ * sans secret, donc partout. Il vérifiait autrefois le dossier `dist/`, quel
+ * qu'il soit : relié à la vraie boutique, il échouait sur des différences qui
+ * n'étaient pas des fautes (l'ordre des lignes, et la mention « en cours de
+ * connexion » qui ne s'affiche justement plus).
+ *
+ * La vraie boutique est vérifiée à côté, et pour ce qu'elle seule peut dire :
+ * voir `tests/boutique-reelle.mjs` — produits en vente, prix identiques à
+ * ceux du site, panier créé, page de paiement atteinte.
  */
 let chromium;
 try {
@@ -17,12 +27,15 @@ try {
   process.exit(1);
 }
 import { createServer } from 'node:http';
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { join, extname, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sansInvitation } from './visiteur.mjs';
 
 const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const DIST = join(RACINE, 'dist');
+const SORTIE = 'dist-boutique';
+const DIST = join(RACINE, SORTIE);
 const PORT = 4399;
 const B = `http://localhost:${PORT}`;
 
@@ -83,8 +96,18 @@ const euros = (n) =>
     .format(n)
     .replace(/[\s\u202f\u00a0]+(?=[€$£¥])/g, '');
 
+/* Sans domaine ni jeton, le panier reste dans l'appareil : c'est l'état que ce
+   contrôle juge. On vide les variables au cas où l'environnement les porte. */
+console.log('Construction du site sans boutique reliée…');
+rmSync(DIST, { recursive: true, force: true });
+execFileSync('npx', ['astro', 'build', '--outDir', SORTIE], {
+  cwd: RACINE,
+  stdio: 'pipe',
+  env: { ...process.env, PUBLIC_SHOPIFY_DOMAIN: '', PUBLIC_SHOPIFY_STOREFRONT_TOKEN: '' },
+});
+
 serveur.listen(PORT);
-const navigateur = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+const navigateur = sansInvitation(await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }));
 const ctx = await navigateur.newContext({ viewport: { width: 1280, height: 900 } });
 const pg = await ctx.newPage();
 pg.on('pageerror', (e) => { echecs.push(`erreur JS : ${e.message}`); console.log('  ERREUR JS :', e.message); });
@@ -129,12 +152,26 @@ for (const { slug, formats } of CATALOGUE) {
 titre('Panier — trois références distinctes');
 await pg.goto(`${B}/fr/cafes/drip-bags-catimor/`, { waitUntil: 'networkidle' });
 await viderPanier();
+/* Le compteur du panier est le seul témoin fiable de l'ajout : quand la
+   boutique est reliée, l'ajout est un aller-retour vers Shopify qui demande
+   entre un quart et deux tiers de seconde. Un délai fixe de 450 ms était un
+   coup de dés : la page suivante emportait la requête en vol, l'identifiant
+   du panier n'était jamais rangé, et l'ajout suivant repartait d'un panier
+   neuf — deux lignes sur trois disparaissaient. On attend donc que le
+   compteur ait vu la ligne, et non qu'un certain temps ait passé. */
+const compteur = () =>
+  pg.evaluate(() => Number(document.querySelector('[data-cart-count]')?.textContent.trim() || 0));
 const ajouter = async (slug, qte = 1) => {
   await pg.goto(`${B}/fr/cafes/${slug}/`, { waitUntil: 'networkidle' });
+  const avant = await compteur();
   await pg.fill('[data-qty-input]', String(qte));
   await pg.dispatchEvent('[data-qty-input]', 'change');
   await pg.click('[data-add-to-cart]');
-  await pg.waitForTimeout(450);
+  await pg.waitForFunction(
+    (n) => Number(document.querySelector('[data-cart-count]')?.textContent.trim() || 0) >= n,
+    avant + qte,
+    { timeout: 20000 },
+  );
   await fermerPanier();
 };
 await ajouter('drip-bags-catimor', 1);

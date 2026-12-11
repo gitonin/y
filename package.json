@@ -22,6 +22,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "test:boutique": "node tests/boutique.mjs",
+    "test:boutique-reelle": "node tests/boutique-reelle.mjs",
     "test:mise-en-page": "node tests/mise-en-page.mjs",
     "test:blocs": "node tests/blocs-de-texte.mjs",
     "test:theme": "node tests/theme-shopify.mjs",
