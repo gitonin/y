@@ -1192,7 +1192,39 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     g.fillStyle = '#efebe2';
     g.fillRect(0, 0, L, H);
 
-    const hautPhoto = 880;
+    /* La mise en page se calcule, elle ne s'empile pas. Le texte partait
+       d'une hauteur fixe sans savoir où il finissait : la ligne du compte
+       passait par-dessus l'adresse et sous le logo. On mesure donc d'abord
+       tout ce qu'il y a à écrire, on en déduit la place qu'il faut, et c'est
+       la photographie qui cède le reste. Les trois langues n'ont pas la même
+       longueur : seule une mesure peut les servir toutes. */
+    const marge = 72;
+    const large = L - marge * 2;
+    const SUR = { f: `500 30px ${SANS}`, h: 62, c: '#b95f2c' };
+    const TITRE = { f: `600 68px ${SANS}`, h: 78, c: '#212121' };
+    const TEXTE = { f: `400 34px ${SANS}`, h: 46, c: 'rgba(33,33,33,.72)' };
+    const COMPTE = { f: `600 40px ${SANS}`, h: 52, c: '#b95f2c' };
+
+    const bloc = (style: { f: string; h: number; c: string }, txt: string, avant = 0) => {
+      if (!txt) return null;
+      g.font = style.f;
+      return { style, lignes: lignes(g, txt, large), avant };
+    };
+    const blocs = [
+      bloc(SUR, sur.toUpperCase()),
+      bloc(TITRE, titre),
+      bloc(TEXTE, texte, 16),
+      bloc(COMPTE, compte, 24),
+    ].filter(Boolean) as { style: { f: string; h: number; c: string }; lignes: string[]; avant: number }[];
+
+    const hautTexte = blocs.reduce((t, b) => t + b.avant + b.lignes.length * b.style.h, 0);
+    const hautLogo = 118;
+    /* Au-dessus du texte, entre lui et la signature, et sous elle. */
+    const bande = 86 + hautTexte + 54 + hautLogo + marge;
+    /* La photographie garde au moins la moitié de l'image : au-delà, ce
+       n'est plus une photographie avec un mot, c'est un panneau. */
+    const hautPhoto = Math.max(H - bande, Math.round(H * 0.5));
+
     try {
       const im = await charger(photo.currentSrc || photo.src);
       couvrir(g, im, 0, 0, L, hautPhoto);
@@ -1201,67 +1233,33 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
       g.fillRect(0, 0, L, hautPhoto);
     }
 
-    const marge = 72;
-    let y = hautPhoto + 96;
-
-    if (sur) {
-      g.fillStyle = '#b95f2c';
-      g.font = `500 30px ${SANS}`;
-      g.letterSpacing = '4px';
-      g.fillText(sur.toUpperCase(), marge, y);
-      g.letterSpacing = '0px';
-      y += 62;
-    }
-
-    if (titre) {
-      g.fillStyle = '#212121';
-      g.font = `600 68px ${SANS}`;
-      for (const l of lignes(g, titre, L - marge * 2)) {
+    let y = hautPhoto + 86;
+    for (const b of blocs) {
+      y += b.avant;
+      g.fillStyle = b.style.c;
+      g.font = b.style.f;
+      if (b.style === SUR) g.letterSpacing = '4px';
+      for (const l of b.lignes) {
+        y += b.style.h * 0.74;
         g.fillText(l, marge, y);
-        y += 78;
+        y += b.style.h * 0.26;
       }
+      if (b.style === SUR) g.letterSpacing = '0px';
     }
 
-    /* Ce qu'on fait là-bas, et le mot « café » dedans : sans lui, celui qui
-       croise l'image voit deux inconnus devant un beau paysage sans savoir
-       de quoi il s'agit. */
-    if (texte) {
-      y += 16;
-      g.fillStyle = 'rgba(33,33,33,.72)';
-      g.font = `400 34px ${SANS}`;
-      for (const l of lignes(g, texte, L - marge * 2)) {
-        g.fillText(l, marge, y);
-        y += 46;
-      }
-    }
-
-    /* Et où suivre, en rouille et plus gros : c'est ce qu'on doit retenir de
-       l'image, et cela comblait un vide avant la signature. */
-    if (compte) {
-      y += 24;
-      g.fillStyle = '#b95f2c';
-      g.font = `600 40px ${SANS}`;
-      for (const l of lignes(g, compte, L - marge * 2)) {
-        g.fillText(l, marge, y);
-        y += 52;
-      }
-    }
-
-    /* La signature : le logo, et l'adresse où l'on retrouve le voyage. Sans
-       elle, l'image circule sans dire d'où elle vient. */
+    /* La signature, posée depuis le bas : le logo et l'adresse partagent la
+       même ligne, et rien ne peut leur passer dessus. */
+    const basLogo = H - marge;
     try {
       const im = await charger(logo);
-      /* Le logo plus grand : à quatre-vingt-six points il se lisait à peine
-         dans un fil, et c'est lui qui dit de qui vient l'image. */
-      const h = 118;
-      const w = (im.width / im.height) * h;
-      g.drawImage(im, L - marge - w, H - marge - h, w, h);
+      const w = (im.width / im.height) * hautLogo;
+      g.drawImage(im, L - marge - w, basLogo - hautLogo, w, hautLogo);
     } catch {
       /* Pas de logo : l'adresse suffit à dire d'où vient l'image. */
     }
     g.fillStyle = 'rgba(33,33,33,.55)';
     g.font = `500 28px ${SANS}`;
-    g.fillText(adresse, marge, H - marge - 24);
+    g.fillText(adresse, marge, basLogo - hautLogo / 2 + 10);
 
     return new Promise<Blob | null>((ok) => cv.toBlob(ok, 'image/png'));
   };
@@ -1290,9 +1288,14 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     /* L'image, fabriquée une fois pour toutes dès l'ouverture : elle ne
        dépend plus de la carte regardée. */
     let image: Blob | null = null;
-    void fabriquerImage(panneau, d).then((b) => {
+    const enRoute = fabriquerImage(panneau, d).then((b) => {
       image = b;
+      return b;
     });
+    /* Pour l'épreuve : de quoi regarder l'image que les gens partageront,
+       sans refaire le travail du panneau à côté — ce qui reviendrait à
+       vérifier une copie. */
+    (window as unknown as { __imagePartage?: Promise<Blob | null> }).__imagePartage = enRoute;
 
     /* Partager : le téléphone sait le faire mieux que nous — il propose
        Instagram, WhatsApp, les messages, tout ce que la personne a installé.
