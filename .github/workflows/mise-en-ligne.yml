@@ -16,6 +16,12 @@
 # cachent ces fichiers par défaut. Sans lui, ni page 404 ni redirection https.
 # Pensez à activer l'affichage des fichiers cachés avant de déposer.
 #
+# L'archive contient tout : les 86 pages du site dans les trois langues, les
+# deux expériences autonomes (`arabica/`, `wishes/`), les deux pages de jeu
+# (`jeu/`, `carte/`) et le carnet d'adresses du voyage (`invitation.php`). Le
+# contrôle en fin de construction refuse de livrer un dossier auquel il en
+# manquerait un.
+#
 # Rien n'est mis en ligne automatiquement : ce workflow ne touche à aucun
 # serveur, il prépare seulement le dossier. Le dépôt reste votre geste.
 name: Mise en ligne yunma.fr
@@ -75,6 +81,20 @@ jobs:
             fi
             echo "  ok  $f"
           done
+
+          echo "— Les deux expériences et les deux pages de jeu voyagent avec le site"
+          for f in wishes/index.html wishes/three-r128.min.js arabica/index.html \
+                   jeu/index.html carte/index.html invitation.php; do
+            if [ ! -f "dist/$f" ]; then
+              echo "  MANQUE : $f"; exit 1
+            fi
+            echo "  ok  $f"
+          done
+
+          echo "— L'arbre à souhaits reste hors des moteurs"
+          grep -q 'name="robots" content="noindex' dist/wishes/index.html \
+            || { echo "  la page s'indexerait : elle ne doit pas"; exit 1; }
+          echo "  ok  /wishes/ en noindex"
 
           echo "— Aucun lien ne doit porter de sous-dossier de déploiement"
           if grep -rlq 'href="/y/' dist/; then
