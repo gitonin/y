@@ -47,13 +47,21 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254) {
   exit;
 }
 
-/* Où écrire. Hors du dossier public d'abord. */
+/* Où écrire.
+ *
+ * Hors du dossier public d'abord, et l'on essaie de le créer plutôt que
+ * d'attendre qu'il existe : un dossier au-dessus de la racine web n'est servi
+ * par aucune adresse, c'est la seule protection qui ne dépende pas d'un
+ * réglage du serveur.
+ *
+ * Si l'hébergement le refuse, on se rabat sur un sous-dossier de la racine,
+ * qui se refuse lui-même par son .htaccess. C'est une protection de second
+ * rang : elle tient tant qu'Apache lit ce fichier. */
 $dossier = __DIR__ . '/../prive';
+if (!is_dir($dossier)) @mkdir($dossier, 0750, true);
 if (!is_dir($dossier)) {
   $dossier = __DIR__ . '/prive';
   if (!is_dir($dossier)) @mkdir($dossier, 0750, true);
-  /* Ceinture et bretelles : si le dossier finit par être servi, il se refuse
-     lui-même. */
   $garde = $dossier . '/.htaccess';
   if (is_dir($dossier) && !file_exists($garde)) {
     @file_put_contents($garde, "Require all denied\nDeny from all\n");
@@ -69,6 +77,16 @@ $fichier = $dossier . '/voyage-yunnan-2027.txt';
 
 /* Une adresse ne s'inscrit qu'une fois : on relit avant d'écrire. Le verrou
    évite que deux inscriptions simultanées se marchent dessus. */
+/* Un plafond, pour qu'un robot qui passerait les deux gardes précédents ne
+   puisse pas remplir le disque : un mégaoctet, soit de l'ordre de vingt
+   mille adresses — bien au-delà de ce qu'on attend, et très en deçà de ce
+   qui gênerait l'hébergement. */
+if (is_file($fichier) && filesize($fichier) > 1048576) {
+  http_response_code(503);
+  echo json_encode(['ok' => false, 'erreur' => 'plein']);
+  exit;
+}
+
 $f = @fopen($fichier, 'c+');
 if ($f === false) {
   http_response_code(500);
