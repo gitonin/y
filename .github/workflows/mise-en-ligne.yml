@@ -111,10 +111,21 @@ jobs:
             || { echo "  adresse canonique inattendue"; exit 1; }
           echo "  ok  canoniques sur https://yunma.fr"
 
-          echo "— La boutique est bien reliée"
+          echo "— La boutique est bien reliée, sur toutes les pages"
           grep -q '"domain":"[^"]\+"' dist/fr/cafes/index.html \
             || { echo "  le domaine Shopify est vide : le secret manque"; exit 1; }
-          echo "  ok  Shopify renseigné"
+          # Une page qui sort avec un domaine vide se croit sans boutique et
+          # montre le panier de démonstration : on y met un café, on passe par
+          # cette page, et le panier paraît s'être vidé. C'est arrivé en ligne,
+          # sur les trois accueils et tout le journal, parce qu'un dossier
+          # construit sans le secret avait été déposé par-dessus.
+          if grep -rl '"domain":""' dist/ > /tmp/vides.txt 2>/dev/null \
+             && [ -s /tmp/vides.txt ]; then
+            echo "  des pages sortent sans boutique :"
+            sed 's/^/    /' /tmp/vides.txt | head -20
+            exit 1
+          fi
+          echo "  ok  Shopify renseigné, et sur chaque page"
 
           echo
           echo "$(find dist -type f | wc -l) fichiers, $(du -sh dist | cut -f1)"
