@@ -8,6 +8,7 @@
     "start": "astro dev",
     "verifier-contenu": "node outils/verifier-contenu.mjs",
     "verifier-referencement": "node tests/referencement.mjs",
+    "verifier-en-ligne": "node outils/verifier-en-ligne.mjs",
     "verifier-langues": "node tests/langues.mjs",
     "ids-shopify": "node outils/ids-shopify.mjs",
     "theme-zip": "sh outils/theme-zip.sh",
