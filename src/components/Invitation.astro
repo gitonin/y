@@ -1443,21 +1443,14 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     const code = modele.dataset.code || '';
     const marque = !!code && params.get('invitation') === code;
 
-    /* L'invitation s'ouvre pour tout le monde, et non plus pour les seuls
-       porteurs d'une marque dans l'adresse : celui qui arrive par yunma.fr
-       doit la voir aussi. Le lien du courriel n'a donc plus rien de
-       particulier à porter — et comme il n'y a plus de marque à effacer,
-       l'adresse qu'on recopie reste entière.
+    /* L'invitation s'ouvre pour tout le monde, à la première visite, et sur
+       n'importe quelle page : celui qui arrive par un lien de journal ou une
+       fiche café est un visiteur comme un autre, et c'est le seul moment où
+       l'on est sûr qu'il la voie. Une fois, et une seule — ensuite la bulle
+       prend le relais, partout, et c'est par elle qu'on y revient.
 
-       Sur l'accueil seulement, cependant : quelqu'un qui cherche un café et
-       tombe sur sa fiche vient acheter, pas voyager. La marque, elle, ouvre
-       le panneau n'importe où — c'est ce qui permet d'essayer. */
-    const accueil = /\/(fr|en|zh)\/$/.test(window.location.pathname) || window.location.pathname === '/';
-    if (!accueil && !marque && !force) {
-      montrerBulle();
-      return;
-    }
-
+       Le lien du courriel n'a donc rien de particulier à porter, et comme il
+       n'y a plus de marque à effacer, l'adresse qu'on recopie reste entière. */
     const rejouer = params.get('rejouer') === '1';
     const cle = MEMOIRE + code;
     /* Vu une fois, on ne le remontre pas de lui-même : l'invitation n'est pas

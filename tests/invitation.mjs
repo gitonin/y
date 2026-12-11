@@ -197,20 +197,24 @@ try {
       await ctx.close();
     }
 
-    titre('Mais pas devant quelqu’un qui vient acheter');
-    {
+    /* Et sur n'importe quelle page, pas seulement l'accueil : celui qui
+       arrive par un article du journal ou une fiche café est un visiteur
+       comme un autre, et c'est le seul moment où l'on est sûr qu'il la
+       voie. */
+    titre('Sur n’importe quelle page, et une seule fois');
+    for (const chemin of ['/fr/cafes/', '/fr/origine/', '/fr/journal/']) {
       const ctx = await nav.newContext();
-      const { page, bruit } = await ouvrir(ctx, '/fr/cafes/');
-      await page.waitForTimeout(800);
-      /* Quelqu'un qui cherche un café et tombe sur la boutique vient acheter,
-         pas voyager : on ne lui barre pas la route. */
-      check('sur une autre page, rien ne s’ouvre', await visible(page), false);
-      check('et rien n’est gardé sur l’appareil', await page.evaluate(() => window.localStorage.length), 0);
-      /* La marque, elle, ouvre le panneau n'importe où : c'est ce qui permet
-         de l'essayer ailleurs que sur l'accueil. */
-      await page.goto(`${base}/fr/cafes/?invitation=${CODE}`, { waitUntil: 'networkidle' });
+      const { page, bruit } = await ouvrir(ctx, chemin);
       await page.waitForSelector('.invit.is-open', { timeout: 8000 }).catch(() => {});
-      check('sauf si on la demande expressément', await visible(page));
+      check(`en arrivant sur ${chemin}, elle s’ouvre`, await visible(page));
+      /* Une fois, et une seule : on revient, c'est la bulle qui attend. */
+      await page.goto(`${base}${chemin}`, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(700);
+      check(`et ne se rouvre pas au retour sur ${chemin}`, await visible(page), false);
+      check(
+        'c’est la bulle qui prend le relais',
+        await page.evaluate(() => !!document.querySelector('.invit-bulle'))
+      );
       check(`aucune erreur (${bruit.length})`, bruit.length, 0);
       await ctx.close();
     }
