@@ -17,7 +17,7 @@
     "construire-carte": "node outils/construire-carte.mjs",
     "construire-arabica": "node outils/construire-arabica.mjs",
     "relever-relief": "node outils/relever-relief.mjs",
-    "prebuild": "node outils/verifier-contenu.mjs && node outils/construire-jeu.mjs && node outils/construire-carte.mjs && node outils/construire-arabica.mjs",
+    "prebuild": "node outils/verifier-contenu.mjs && node outils/construire-jeu.mjs && node outils/construire-carte.mjs && node outils/construire-arabica.mjs && node outils/construire-wishes.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
