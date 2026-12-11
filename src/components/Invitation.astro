@@ -26,7 +26,7 @@
  */
 import { INVITATION, SITE, WHATSAPP } from '../consts';
 import type { Lang } from '../i18n/utils';
-import { useTranslations, asset, route } from '../i18n/utils';
+import { useTranslations, asset } from '../i18n/utils';
 import Photo from './Photo.astro';
 import type { PhotoName } from '../data/photos';
 
@@ -80,6 +80,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
   data-partage-sur={cartes[0].sur}
   data-partage-mot={cartes[0].titre}
   data-partage-invite={i.partageInvite}
+  data-partage-compte={i.partageCompte}
   data-logo={asset('brand/yunma-logo.svg')}
   data-adresse={SITE.domain}
   data-fichier={`yunma-${INVITATION.code}.png`}
@@ -182,13 +183,6 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
                       {/* Vide, et masquée : elle ne paraît que si
                           l'enregistrement échoue. */}
                       <p class="invit__note" data-invit-reponse hidden />
-                      {/* Une adresse est une donnée personnelle : on dit où
-                          l'on explique ce qu'on en fait, sans alourdir le
-                          panneau. La section « Données personnelles » des
-                          mentions légales le détaille. */}
-                      <a class="invit__confid" href={route(lang, 'mentions')}>
-                        {i.confidentialite}
-                      </a>
                     </div>
 
                     <div data-invit-vue="merci" hidden>
@@ -503,7 +497,6 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
   .invit__carte--nu .invit__sur,
   .invit__carte--nu .invit__titre,
   .invit__carte--nu .invit__texte,
-  .invit__carte--nu .invit__confid,
   .invit__carte--nu .invit__note {
     text-shadow:
       0 0 14px rgba(239, 235, 226, 0.95),
@@ -626,21 +619,6 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     color: var(--accent-deep);
   }
 
-  .invit__confid {
-    align-self: flex-start;
-    margin-top: -1px;
-    font-size: 0.68rem;
-    color: rgba(33, 33, 33, 0.62);
-    text-decoration: none;
-    border-bottom: 1px solid rgba(33, 33, 33, 0.28);
-    padding-bottom: 1px;
-  }
-
-  .invit__confid:hover,
-  .invit__confid:focus-visible {
-    color: var(--ink);
-    border-bottom-color: var(--ink);
-  }
 
   .invit__actions {
     display: flex;
@@ -1199,6 +1177,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     const sur = d.partageSur ?? '';
     const titre = d.partageMot ?? '';
     const texte = d.partageInvite ?? '';
+    const compte = d.partageCompte ?? '';
     const logo = d.logo ?? '';
     const adresse = d.adresse ?? '';
 
@@ -1243,10 +1222,11 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
       }
     }
 
-    /* L'invitation : sans elle, celui qui croise l'image dans une story voit
-       deux inconnus devant un beau paysage et ne sait pas où les suivre. */
+    /* Ce qu'on fait là-bas, et le mot « café » dedans : sans lui, celui qui
+       croise l'image voit deux inconnus devant un beau paysage sans savoir
+       de quoi il s'agit. */
     if (texte) {
-      y += 14;
+      y += 16;
       g.fillStyle = 'rgba(33,33,33,.72)';
       g.font = `400 34px ${SANS}`;
       for (const l of lignes(g, texte, L - marge * 2)) {
@@ -1255,11 +1235,25 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
       }
     }
 
+    /* Et où suivre, en rouille et plus gros : c'est ce qu'on doit retenir de
+       l'image, et cela comblait un vide avant la signature. */
+    if (compte) {
+      y += 24;
+      g.fillStyle = '#b95f2c';
+      g.font = `600 40px ${SANS}`;
+      for (const l of lignes(g, compte, L - marge * 2)) {
+        g.fillText(l, marge, y);
+        y += 52;
+      }
+    }
+
     /* La signature : le logo, et l'adresse où l'on retrouve le voyage. Sans
        elle, l'image circule sans dire d'où elle vient. */
     try {
       const im = await charger(logo);
-      const h = 86;
+      /* Le logo plus grand : à quatre-vingt-six points il se lisait à peine
+         dans un fil, et c'est lui qui dit de qui vient l'image. */
+      const h = 118;
       const w = (im.width / im.height) * h;
       g.drawImage(im, L - marge - w, H - marge - h, w, h);
     } catch {

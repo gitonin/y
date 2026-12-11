@@ -554,7 +554,6 @@
         "champLabel": "Votre adresse électronique",
         "placeholder": "votre adresse",
         "cta": "Prévenez-moi",
-        "confidentialite": "Ce qu’on fait de votre adresse",
         "sujet": "Je veux suivre le voyage au Yunnan",
         "erreur": "L’enregistrement n’a pas abouti. Réessayez dans un instant, ou écrivez-nous.",
         "confirmeSur": "C’est noté",
@@ -564,7 +563,8 @@
         "partager": "Partager le voyage",
         "partageTitre": "Yunma repart au Yunnan",
         "partageTexte": "Yunma repart au Yunnan pour la récolte 2027. Suivez le voyage sur Instagram @yunma.coffee.",
-        "partageInvite": "Suivez notre voyage sur Instagram @yunma.coffee",
+        "partageInvite": "Six semaines au Yunnan pour choisir nos cafés de spécialité.",
+        "partageCompte": "Suivez le voyage sur Instagram @yunma.coffee",
         "copier": "Copier le lien",
         "copie": "Lien copié"
       }
@@ -1123,7 +1123,6 @@
         "champLabel": "Your email address",
         "placeholder": "your address",
         "cta": "Let me know",
-        "confidentialite": "What we do with your address",
         "sujet": "I’d like to follow the journey to Yunnan",
         "erreur": "That didn’t go through. Try again in a moment, or write to us.",
         "confirmeSur": "You’re on the list",
@@ -1133,7 +1132,8 @@
         "partager": "Share the journey",
         "partageTitre": "Yunma is going back to Yunnan",
         "partageTexte": "Yunma is going back to Yunnan for the 2027 harvest. Follow the journey on Instagram @yunma.coffee.",
-        "partageInvite": "Follow our journey on Instagram @yunma.coffee",
+        "partageInvite": "Six weeks in Yunnan to choose our specialty coffees.",
+        "partageCompte": "Follow the journey on Instagram @yunma.coffee",
         "copier": "Copy the link",
         "copie": "Link copied"
       }
@@ -1692,7 +1692,6 @@
         "champLabel": "您的电子邮箱",
         "placeholder": "您的邮箱",
         "cta": "通知我",
-        "confidentialite": "我们如何处理您的邮箱",
         "sujet": "我想跟随云南之行",
         "erreur": "提交未成功。请稍后重试，或直接写信给我们。",
         "confirmeSur": "已记下",
@@ -1702,7 +1701,8 @@
         "partager": "分享这趟旅程",
         "partageTitre": "云马再赴云南",
         "partageTexte": "云马为 2027 年的收成再赴云南。在 Instagram 关注 @yunma.coffee，跟随这趟旅程。",
-        "partageInvite": "在 Instagram 关注我们的旅程 @yunma.coffee",
+        "partageInvite": "六周时间，在云南挑选我们的精品咖啡。",
+        "partageCompte": "在 Instagram 关注这趟旅程 @yunma.coffee",
         "copier": "复制链接",
         "copie": "链接已复制"
       }
