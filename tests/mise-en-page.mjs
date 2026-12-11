@@ -375,7 +375,14 @@ titre('Le mouvement survit à la navigation sans rechargement');
   await pg.waitForTimeout(300);
   check('au chargement, <html> porte la classe js', await pg.evaluate(() => document.documentElement.classList.contains('js')), true);
 
+  const echelle = () =>
+    pg.evaluate(() => {
+      const img = document.querySelector('.hero__media img');
+      return img ? +new DOMMatrixReadOnly(getComputedStyle(img).transform).a.toFixed(2) : 0;
+    });
+
   /* Trois pages d'affilée, en cliquant : c'est le parcours d'un vrai visiteur. */
+  let auRetour = 0;
   for (const [lien, page] of [['/fr/cafes/', 'cafés'], ['/fr/origine/', 'origine'], ['/fr/', 'accueil']]) {
     await pg.evaluate((cible) => {
       const a = [...document.querySelectorAll('a[href]')].find(
@@ -383,20 +390,36 @@ titre('Le mouvement survit à la navigation sans rechargement');
       );
       a?.click();
     }, lien);
+    /* La pose de la bannière dure trois secondes, sur une courbe qui ralentit :
+       à une seconde et demie elle est déjà revenue à 1,022, et regarder à cet
+       instant-là se jouait à cent millisecondes près — un contrôle qui passe
+       ou non selon la charge de la machine ne vérifie plus rien. Regarder tout
+       de suite ne vaut pas mieux : la page arrive telle qu'Astro la livre,
+       déjà posée, et c'est le script qui la remet à 1,08 au battement suivant.
+       On guette donc l'agrandissement au lieu de l'épier à une heure dite : il
+       paraît en deux images si la bannière rejoue son entrée, et jamais si
+       elle se pose d'avance — ce que ce contrôle est là pour attraper. */
+    if (page === 'accueil') {
+      auRetour = await pg
+        .waitForFunction(
+          () => {
+            const img = document.querySelector('.hero__media img');
+            if (!img) return null;
+            const e = +new DOMMatrixReadOnly(getComputedStyle(img).transform).a.toFixed(2);
+            return e > 1.02 ? e : null;
+          },
+          null,
+          { timeout: 4000 },
+        )
+        .then((h) => h.jsonValue())
+        .catch(() => 0);
+    }
     await pg.waitForTimeout(1200);
     check(`après un clic vers ${page}, la classe js est toujours là`, await pg.evaluate(() => document.documentElement.classList.contains('js')), true);
   }
 
-
   /* Et la bannière rejoue son entrée à chaque retour, plutôt que de se poser
      d'avance : c'est ce que la classe manquante empêchait. */
-  const echelle = () =>
-    pg.evaluate(() => {
-      const img = document.querySelector('.hero__media img');
-      return img ? +new DOMMatrixReadOnly(getComputedStyle(img).transform).a.toFixed(2) : 0;
-    });
-  await pg.waitForTimeout(150);
-  const auRetour = await echelle();
   check(`la bannière repart agrandie au retour (${auRetour})`, auRetour > 1.02, true);
   await pg.waitForTimeout(3400);
   check('et se pose bien à sa taille', await echelle(), 1);
