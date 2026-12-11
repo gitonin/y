@@ -75,12 +75,17 @@ const lire = (dist, ...parties) => {
   return readFileSync(p, 'utf8');
 };
 
+/* Ces contrôles jugent ce que le contenu déclare, pas ce qu'il reste en
+   caisse : la boutique reliée interroge Shopify à l'affichage et rouvre un
+   produit que le fichier de contenu disait épuisé — à juste titre, c'est la
+   caisse qui sait. On construit donc sans identifiants, et l'on ne laisse pas
+   l'environnement de la machine décider du verdict. */
 const construire = (sortie, env = {}) => {
   rmSync(join(RACINE, sortie), { recursive: true, force: true });
   execFileSync('npx', ['astro', 'build', '--outDir', sortie], {
     cwd: RACINE,
     stdio: 'pipe',
-    env: { ...process.env, ...env },
+    env: { ...process.env, PUBLIC_SHOPIFY_DOMAIN: '', PUBLIC_SHOPIFY_STOREFRONT_TOKEN: '', ...env },
   });
 };
 

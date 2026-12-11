@@ -42,10 +42,17 @@ const titre = (t) => console.log(`\n— ${t}`);
 
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 
+/* Ces contrôles jugent ce que le contenu déclare, pas ce qu'il reste en
+   caisse : la boutique reliée interroge Shopify à l'affichage et rouvre un
+   produit que le fichier de contenu disait épuisé — à juste titre, c'est la
+   caisse qui sait. On construit donc sans identifiants, et l'on ne laisse pas
+   l'environnement de la machine décider du verdict. */
 const construire = (sortie, env = {}) => {
   rmSync(join(RACINE, sortie), { recursive: true, force: true });
   execFileSync('npx', ['astro', 'build', '--outDir', sortie], {
-    cwd: RACINE, stdio: 'pipe', env: { ...process.env, ...env },
+    cwd: RACINE,
+    stdio: 'pipe',
+    env: { ...process.env, PUBLIC_SHOPIFY_DOMAIN: '', PUBLIC_SHOPIFY_STOREFRONT_TOKEN: '', ...env },
   });
 };
 
