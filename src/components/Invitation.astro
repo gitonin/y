@@ -740,11 +740,14 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     white-space: nowrap;
   }
 
+  /* Le chevron prend l'encre du libellé : sur un bouton de deux centimètres,
+     une troisième couleur fait du bruit pour rien. */
   .invit-bouton__fleche {
     flex: 0 0 auto;
     width: 13px;
     height: 13px;
-    color: var(--accent);
+    color: inherit;
+    opacity: 0.55;
   }
 
   .invit:focus {

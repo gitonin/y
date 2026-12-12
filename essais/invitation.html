@@ -145,7 +145,9 @@
     font-weight: var(--w-semi);
     white-space: nowrap;
   }
-  .invitb__fleche { width: 13px; height: 13px; flex: none; color: var(--accent); }
+  /* Le chevron prend l'encre du libellé : sur un bouton de deux centimètres,
+     une troisième couleur fait du bruit pour rien. */
+  .invitb__fleche { width: 13px; height: 13px; flex: none; color: inherit; opacity: 0.55; }
 
   /* ---------- la feuille ---------- */
   .invit {
