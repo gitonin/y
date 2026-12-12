@@ -313,6 +313,13 @@
      texte se recomposer à chaque image. */
   .invit.en-mouvement .invit__feuille { overflow: hidden; }
 
+  /* On referme plus vite qu'on n'ouvre : à l'ouverture on découvre, à la
+     fermeture on a fini de lire et l'on veut retrouver la page. */
+  .invit.se-ferme .invit__feuille {
+    --d-feuille: 0.22s;
+    --ease-feuille: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
   .invit__outils,
   .invit__corps > *,
   .invit__suite {
@@ -520,6 +527,12 @@
     feuille.style.removeProperty('transition');
   };
 
+  /* L'arrondi du bouton se dit en pixels, et non en « 999px » : la moitié de
+     sa hauteur donne exactement la pilule une fois la feuille réduite à sa
+     taille, mais ne gonfle pas en capsule tant qu'elle est grande. C'est ce
+     ballon qu'on voyait passer à la fermeture. */
+  const arrondiBouton = (r) => Math.round(r.height / 2) + 'px';
+
   const poserFeuille = (r) => {
     feuille.style.top = r.top + 'px';
     feuille.style.left = r.left + 'px';
@@ -552,7 +565,7 @@
     feuille.style.right = 'auto';
     feuille.style.bottom = 'auto';
     feuille.style.marginInline = '0';
-    feuille.style.borderRadius = '999px';
+    feuille.style.borderRadius = arrondiBouton(depart);
     poserFeuille(depart);
     void feuille.offsetHeight;
     feuille.style.transition = '';
@@ -597,17 +610,17 @@
       poserFeuille(ici);
       void feuille.offsetHeight;
       feuille.style.transition = '';
-      feuille.style.borderRadius = '999px';
+      feuille.style.borderRadius = arrondiBouton(arrivee);
       poserFeuille(arrivee);
       panneau.classList.remove('is-open');
-    }, 80);
+    }, 60);
 
     window.setTimeout(() => {
       panneau.hidden = true;
       rendrePlace();
       feuille.scrollTop = 0;
       panneau.classList.remove('est-descendu', 'se-ferme', 'en-mouvement');
-    }, 80 + DUREE);
+    }, 60 + 240);
   };
 
   bouton.addEventListener('click', ouvrir);

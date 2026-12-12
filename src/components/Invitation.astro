@@ -342,6 +342,13 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     --ease-feuille: cubic-bezier(0.22, 0.86, 0.26, 1);
   }
 
+  /* On referme plus vite qu'on n'ouvre : à l'ouverture on découvre, à la
+     fermeture on a fini de lire et l'on veut retrouver la page. */
+  .invit.se-ferme .invit__feuille {
+    --d-feuille: 0.22s;
+    --ease-feuille: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
   /* La barre de défilement du navigateur n'a rien à faire sur une feuille de
      papier : le site n'en montre nulle part ailleurs. */
   .invit__feuille {
@@ -835,6 +842,12 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     feuille.style.height = r.height + 'px';
   };
 
+  /* L'arrondi du bouton se dit en pixels, et non en « 999px » : la moitié de
+     sa hauteur donne exactement la pilule une fois la feuille réduite à sa
+     taille, mais ne gonfle pas en capsule tant qu'elle est grande. C'est ce
+     ballon qu'on voyait passer à la fermeture. */
+  const arrondiBouton = (r: DOMRect) => Math.round(r.height / 2) + 'px';
+
   const figerFeuille = (feuille: HTMLElement) => {
     feuille.style.transition = 'none';
     feuille.style.right = 'auto';
@@ -892,13 +905,13 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
         poserFeuille(feuille, ici);
         void feuille.offsetHeight;
         feuille.style.transition = '';
-        feuille.style.borderRadius = '999px';
+        feuille.style.borderRadius = arrondiBouton(arrivee);
         poserFeuille(feuille, arrivee);
       }
       el.classList.remove('is-open');
-    }, 80);
+    }, 60);
 
-    window.setTimeout(() => el.remove(), 80 + DUREE);
+    window.setTimeout(() => el.remove(), 60 + 240);
   };
 
   /* ------------------------------------------------------------------ *
@@ -1309,7 +1322,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
       const cible = feuille.getBoundingClientRect();
       panneau.classList.add('en-mouvement');
       figerFeuille(feuille);
-      feuille.style.borderRadius = '999px';
+      feuille.style.borderRadius = arrondiBouton(depuis!);
       poserFeuille(feuille, depuis!);
       void feuille.offsetHeight;
       feuille.style.transition = '';
