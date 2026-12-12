@@ -514,8 +514,7 @@
         "arreter": "Arrêter le survol"
       },
       "invitation": {
-        "bouton": "Suivez notre voyage au Yunnan",
-        "boutonFermer": "Masquer l’invitation",
+        "bouton": "Suivez le voyage",
         "rouvrir": "Ouvrir l’invitation",
         "fermer": "Fermer",
         "partager": "Partager",
@@ -527,7 +526,7 @@
         "suivre": "Suivez notre voyage",
         "whatsapp": "WhatsApp",
         "instagram": "Instagram",
-        "degustation": "Inscrivez-vous pour une dégustation offerte à notre retour :",
+        "degustation": "Inscrivez-vous pour une dégustation offerte à notre retour",
         "champLabel": "Votre adresse électronique",
         "placeholder": "votre adresse",
         "cta": "Prévenez-moi",
@@ -1057,8 +1056,7 @@
         "arreter": "Stop the flight"
       },
       "invitation": {
-        "bouton": "Follow our journey to Yunnan",
-        "boutonFermer": "Hide the invitation",
+        "bouton": "Follow the journey",
         "rouvrir": "Open the invitation",
         "fermer": "Close",
         "partager": "Share",
@@ -1070,7 +1068,7 @@
         "suivre": "Follow our journey",
         "whatsapp": "WhatsApp",
         "instagram": "Instagram",
-        "degustation": "Sign up for a free tasting when we’re back:",
+        "degustation": "Sign up for a free tasting when we’re back",
         "champLabel": "Your email address",
         "placeholder": "your address",
         "cta": "Let me know",
@@ -1600,8 +1598,7 @@
         "arreter": "停止飞越"
       },
       "invitation": {
-        "bouton": "跟随我们的云南之行",
-        "boutonFermer": "隐藏邀请",
+        "bouton": "跟随这趟旅程",
         "rouvrir": "打开邀请",
         "fermer": "关闭",
         "partager": "分享",
@@ -1613,7 +1610,7 @@
         "suivre": "跟随我们的旅程",
         "whatsapp": "WhatsApp",
         "instagram": "Instagram",
-        "degustation": "报名参加归来后的免费品鉴：",
+        "degustation": "报名参加归来后的免费品鉴",
         "champLabel": "您的电子邮箱",
         "placeholder": "您的邮箱",
         "cta": "通知我",

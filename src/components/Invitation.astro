@@ -92,7 +92,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
             name="fondateurs-mer-de-nuages"
             lang={lang}
             class="invit__photo"
-            sizes="(max-width: 30rem) 92vw, 27rem"
+            sizes="(max-width: 32rem) 92vw, 30rem"
           />
         </div>
 
@@ -103,7 +103,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
         </section>
 
         <section class="invit__bloc">
-          <p class="invit__suivre">{i.suivre}</p>
+          <p class="label invit__suivre">{i.suivre}</p>
           <div class="invit__canaux">
             <a class="invit__canal" href={WHATSAPP.url} target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -130,15 +130,17 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
           </div>
         </section>
 
-        {/* Un atelier de dégustation, juste au-dessus de l'invitation à y
-            venir : on montre ce qu'on propose, et non un paysage de plus. */}
+        {/* Le café servi, juste au-dessus de l'invitation à venir le boire :
+            on montre ce qu'on propose, et non un paysage de plus. La
+            photographie est prise en hauteur — au format paysage, on lui
+            couperait le visage et le filtre, c'est-à-dire tout son sujet. */}
         <div class="invit__vue">
           <Photo
-            name="la-multisensorialite-du-cafe-03"
+            name="service-filtre-au-marche"
             lang={lang}
             decorative
-            class="invit__photo"
-            sizes="(max-width: 30rem) 92vw, 27rem"
+            class="invit__photo invit__photo--portrait"
+            sizes="(max-width: 32rem) 92vw, 30rem"
           />
         </div>
 
@@ -189,12 +191,28 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
         </section>
       </div>
     </div>
+
+    {/* Elle dit qu'il y a la suite, et rien d'autre : la feuille dépasse de
+        l'écran par le bas, encore faut-il le voir. */}
+    <div class="invit__suite" aria-hidden="true">
+      <span>
+        <svg viewBox="0 0 16 16" fill="none">
+          <path
+            d="M4 6l4 4 4-4"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+        </svg>
+      </span>
+    </div>
   </div>
 
   {/* Le bouton : il attend en bas de l'écran, sur toutes les pages et à
-      toutes les visites, et c'est lui qui s'ouvre. Sa croix le range le temps
-      de lire la page, pas davantage. */}
-  <div class="invit-bouton" data-invit-bulle>
+      toutes les visites, et c'est lui qui s'ouvre. Il n'a pas de croix : il
+      est le seul chemin vers le voyage, et un chemin qui se referme sur un
+      geste de trop n'en est pas un. */}
+  <div class="invit-bouton" data-invit-bouton>
     <button class="invit-bouton__ouvrir" type="button" data-invit-rouvrir aria-label={i.rouvrir}>
       {/* Deux visages se reconnaissent à quarante points mieux qu'un paysage,
           et disent qui invite. */}
@@ -215,84 +233,113 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
           stroke-linejoin="round"></path>
       </svg>
     </button>
-    <button
-      class="invit-bouton__croix"
-      type="button"
-      aria-label={i.boutonFermer}
-      data-invit-bulle-fermer
-    >
-      <svg viewBox="0 0 20 20" aria-hidden="true">
-        <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6"></path>
-      </svg>
-    </button>
   </div>
 </template>
 
 <style is:global>
   /* Le panneau est recopié dans le corps de la page, hors de ce composant :
-     ses règles sont donc globales, et toutes portées par « .invit ». */
+     ses règles sont donc globales, et toutes portées par « .invit ».
+
+     L'invitation n'est pas une page du site : c'est un objet posé dessus. Le
+     site vit d'angles droits ; elle, d'arrondis. C'est ce qui dit, sans un
+     mot, qu'on peut la refermer et retrouver Yunma dessous. */
   .invit {
     position: fixed;
     inset: 0;
     z-index: 200;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: max(12px, env(safe-area-inset-top, 0px)) 12px
-      max(12px, env(safe-area-inset-bottom, 0px));
     /* Le site reste là, derrière : on n'a pas quitté Yunma, on a reçu quelque
        chose par-dessus. Le flou est assez léger pour qu'on reconnaisse la
-       page — les cerises de l'accueil doivent se deviner. Pas de voile : on
-       veut les couleurs de la page, pas une teinte posée dessus. La valeur se
-       règle ici ; c'est le script qui la pose, parce que le minificateur ne
-       garde de la déclaration que la version préfixée « -webkit- », que les
+       page — les cerises de l'accueil doivent se deviner. La valeur se règle
+       ici ; c'est le script qui la pose, parce que le minificateur ne garde
+       de la déclaration que la version préfixée « -webkit- », que les
        navigateurs à moteur Blink n'appliquent pas. */
-    background: transparent;
+    background: rgba(33, 33, 33, 0.42);
     --invit-flou: blur(13px) saturate(1.1);
+    --r-feuille: 20px;
+    --r-bloc: 12px;
+    --r-bouton: 10px;
     color: var(--ink);
     opacity: 0;
-    transition: opacity 0.35s ease;
+    transition: opacity 0.2s ease;
   }
 
   .invit.is-open {
     opacity: 1;
   }
 
+  /* Le fond s'efface en même temps que la feuille se referme, pas avant :
+     sinon le site reparaît pendant que la feuille est encore en route. */
+  .invit.se-ferme {
+    opacity: 1;
+    transition: opacity 0.3s ease 0.08s;
+  }
+
+  .invit.se-ferme:not(.is-open) {
+    opacity: 0;
+  }
+
   /* L'en-tête du site reste collé en haut de page. Derrière un flou, ses
      icônes fines ne s'effacent pas : on voyait le panier de la boutique
-     passer sous la croix de fermeture. Il s'efface le temps de l'invitation,
+     passer sous le rond de fermeture. Il s'efface le temps de l'invitation,
      et revient avec elle. */
   body.invit-ouvert .hd {
     visibility: hidden;
+  }
+
+  /* Verrouiller le corps fait disparaître la barre de défilement : l'écran
+     s'élargit d'un coup, et la page comme le bouton glissent de quelques
+     pixels sur le côté. On rend cette largeur en marge — c'est ce décalage
+     qu'on voyait à l'ouverture. Le script mesure la barre et pose « --barre ». */
+  body.invit-ouvert {
+    padding-right: var(--barre, 0px);
   }
 
   /* Sans flou possible (vieux navigateurs), le voile se referme : mieux vaut
      un fond franc qu'un site illisible derrière un panneau transparent. */
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .invit {
-      background: var(--paper);
+      background: rgba(33, 33, 33, 0.72);
     }
   }
 
   /* ---------------------------------------------------------------- *
    * La feuille
-   * ---------------------------------------------------------------- */
+   * ---------------------------------------------------------------- *
+   * Elle dépasse de l'écran par le bas : son bord inférieur n'est pas là, et
+   * l'on voit du premier coup d'œil qu'il y a la suite. C'est aussi pour cela
+   * qu'elle se place au pixel près plutôt qu'au centre d'une boîte souple :
+   * le script a besoin de ces quatre valeurs pour l'emmener du bouton
+   * jusqu'ici.
+   */
   .invit__feuille {
-    position: relative;
-    width: min(100%, 27rem);
-    max-height: 100%;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: max(26px, env(safe-area-inset-top, 0px));
+    bottom: -34px;
+    margin-inline: auto;
+    width: min(100% - 24px, 30rem);
+    background: var(--white);
+    border-radius: var(--r-feuille) var(--r-feuille) 0 0;
+    box-shadow: 0 24px 60px rgba(33, 33, 33, 0.22);
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
-    background: var(--paper);
-    border-radius: 20px;
-    box-shadow: 0 24px 60px rgba(33, 33, 33, 0.22);
-    /* L'ouverture : la feuille se découvre depuis le rectangle du bouton.
-       Le découpage n'étire rien — le texte et les photographies gardent leur
-       taille du premier au dernier instant, et c'est bien une fenêtre qui
-       s'ouvre, non une image qu'on dilate. Les valeurs de départ sont posées
-       par le script, qui seul connaît la place du bouton. */
-    transition: clip-path 0.52s cubic-bezier(0.22, 0.75, 0.25, 1);
+    /* Le mouvement : la feuille sort du bouton et y retourne. On anime sa
+       place et sa taille, jamais son échelle — une feuille mise à l'échelle
+       étirerait son texte et ses photographies, et l'on verrait les lettres
+       grossir. L'arrondi, lui, rejoint le sien bien avant la fin : sans cela
+       on regarde une pilule s'étirer pendant la moitié du mouvement. */
+    transition:
+      top var(--d-feuille) var(--ease-feuille),
+      left var(--d-feuille) var(--ease-feuille),
+      width var(--d-feuille) var(--ease-feuille),
+      height var(--d-feuille) var(--ease-feuille),
+      border-radius 0.2s var(--ease-out-expo);
+    /* Vif au départ, posé à l'arrivée. Au-delà d'un tiers de seconde, on
+       attend la feuille au lieu de la voir arriver. */
+    --d-feuille: 0.32s;
+    --ease-feuille: cubic-bezier(0.22, 0.86, 0.26, 1);
   }
 
   /* La barre de défilement du navigateur n'a rien à faire sur une feuille de
@@ -305,6 +352,16 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     width: 0;
   }
 
+  /* Tant que la feuille bouge, rien ne défile et rien ne déborde : on verrait
+     le texte se recomposer à chaque image. */
+  .invit.en-mouvement .invit__feuille {
+    overflow: hidden;
+  }
+
+  /* Les deux outils restent en haut quoi qu'on fasse défiler : dans une
+     feuille longue, la sortie ne doit jamais être à retrouver. La barre est
+     pleine, et non dégradée : le texte qui passe dessous s'arrête au bord au
+     lieu de s'y dissoudre. */
   .invit__outils {
     position: sticky;
     top: 0;
@@ -312,12 +369,8 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-    padding: 12px 12px 26px;
-    /* Le haut de la feuille s'estompe sous les deux ronds : on comprend que
-       le contenu passe dessous, sans trait ni barre pleine. L'aplat tient
-       jusque sous les ronds, et ne se dissout qu'ensuite — sinon le texte
-       qui défile se lisait au travers d'eux. */
-    background: linear-gradient(var(--paper) 0 50px, rgba(239, 235, 226, 0));
+    padding: 12px 14px;
+    background: var(--white);
     pointer-events: none;
   }
 
@@ -325,37 +378,42 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     pointer-events: auto;
     display: grid;
     place-items: center;
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     padding: 0;
-    border: 0;
+    border: 1px solid var(--line);
     border-radius: 50%;
-    background: var(--accent);
-    color: var(--white);
+    background: var(--white);
+    color: var(--ink);
     cursor: pointer;
-    transition: background-color 0.25s ease;
+    transition: color 0.25s ease, border-color 0.25s ease;
   }
 
   .invit__rond svg {
-    width: 19px;
-    height: 19px;
+    width: 17px;
+    height: 17px;
   }
 
   .invit__rond:hover,
   .invit__rond:focus-visible {
-    background: var(--accent-deep);
+    color: var(--accent-deep);
+    border-color: var(--accent-deep);
   }
 
+  /* De l'air : une invitation qu'on lit d'un trait n'a pas à être serrée. */
   .invit__corps {
     display: grid;
-    gap: 18px;
-    padding: 0 18px 26px;
+    gap: 2rem;
+    /* La feuille dépasse de l'écran par le bas : sans cette marge, le champ
+       et son bouton se retrouvent sous le bord, et l'on ne peut plus
+       s'inscrire. */
+    padding: 0 1.5rem 6.5rem;
   }
 
   .invit__vue {
     overflow: hidden;
-    border-radius: 14px;
-    background: var(--paper);
+    border-radius: var(--r-bloc);
+    background: var(--paper-5);
   }
 
   .invit__photo {
@@ -370,46 +428,48 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     object-fit: cover;
   }
 
+  /* Une photographie prise en hauteur : au format paysage, on lui couperait
+     le visage et le filtre, c'est-à-dire tout son sujet. */
+  .invit__photo--portrait {
+    aspect-ratio: 1 / 1;
+  }
+
   .invit__bloc {
     display: grid;
-    gap: 10px;
+    gap: 0;
   }
 
   .invit__sur {
-    margin: 0;
+    margin: 0 0 0.7rem;
     color: var(--accent);
   }
 
+  /* Les deux titres de la feuille ont le même corps : celui qui ouvre le
+     voyage et celui qui invite à la dégustation pèsent autant. */
   .invit__titre {
     margin: 0;
     font-family: var(--font-titre);
     font-weight: var(--w-semi);
-    font-size: clamp(1.5rem, 5.4vw, 1.9rem);
+    font-size: clamp(1.5rem, 5.6vw, 1.75rem);
     line-height: 1.12;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
-  .invit__titre--demande {
-    font-size: clamp(1.1rem, 4vw, 1.3rem);
-    line-height: 1.3;
-    letter-spacing: -0.005em;
-  }
-
   .invit__texte {
-    margin: 0;
+    margin: 0.9rem 0 0;
     color: var(--ink-70);
-    font-size: 0.975rem;
-    line-height: 1.5;
+    font-size: 1rem;
+    line-height: 1.55;
     text-wrap: pretty;
   }
 
   .invit__suivre {
-    margin: 0;
-    font-weight: var(--w-semi);
-    font-size: 0.95rem;
+    margin: 0 0 0.9rem;
   }
 
+  /* Les deux canaux portent la rouille du bouton d'inscription : sur cette
+     feuille, tout ce qui se clique est de la même couleur. */
   .invit__canaux {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -420,52 +480,44 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 12px;
-    border: 1px solid rgba(33, 33, 33, 0.14);
-    border-radius: 999px;
-    background: var(--white);
-    color: var(--ink);
-    font-weight: var(--w-semi);
-    font-size: 0.9rem;
-    text-decoration: none;
-    transition: background-color 0.25s ease, border-color 0.25s ease;
-  }
-
-  .invit__canal--insta {
-    border-color: transparent;
-    background: var(--accent);
+    gap: 0.5rem;
+    padding: 0.7rem 0.6rem;
+    border: 1px solid var(--accent-deep);
+    border-radius: var(--r-bouton);
+    background: var(--accent-deep);
     color: var(--white);
+    font-size: var(--fs-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    font-weight: var(--w-medium);
+    text-decoration: none;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   .invit__canal svg {
-    width: 18px;
-    height: 18px;
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
   }
 
   .invit__canal:hover,
   .invit__canal:focus-visible {
-    border-color: rgba(33, 33, 33, 0.3);
-  }
-
-  .invit__canal--insta:hover,
-  .invit__canal--insta:focus-visible {
-    border-color: transparent;
-    background: var(--accent-deep);
+    background: var(--white);
+    color: var(--accent-deep);
   }
 
   .invit__form {
     display: grid;
     gap: 10px;
+    margin-top: 1.1rem;
   }
 
   .invit__champ {
     width: 100%;
-    min-height: 46px;
-    padding: 0 14px;
-    border: 1px solid rgba(33, 33, 33, 0.18);
-    border-radius: 10px;
+    min-height: 48px;
+    padding: 0 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-bouton);
     background: var(--white);
     color: var(--ink);
     font: inherit;
@@ -473,7 +525,13 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
   }
 
   .invit__champ::placeholder {
-    color: rgba(33, 33, 33, 0.42);
+    color: var(--ink-50);
+  }
+
+  /* Le bouton du site est à angle droit : sur la feuille, il prend l'arrondi
+     de ce qui l'entoure. */
+  .invit .btn {
+    border-radius: var(--r-bouton);
   }
 
   .invit__note {
@@ -491,6 +549,7 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     display: grid;
     gap: 10px;
     justify-items: center;
+    margin-top: 1.1rem;
   }
 
   .invit__lien {
@@ -505,11 +564,120 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     text-decoration: underline;
   }
 
+  /* La flèche qui dit qu'il y a la suite. Fond rouille et chevron blanc : sur
+     une photographie claire, l'inverse ne se voyait pas. Elle s'efface dès
+     qu'on descend. */
+  .invit__suite {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: max(14px, env(safe-area-inset-bottom, 0px));
+    margin-inline: auto;
+    width: min(100% - 24px, 30rem);
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .invit__suite span {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--accent-deep);
+    border-radius: 50%;
+    background: var(--accent-deep);
+    color: var(--white);
+    box-shadow: 0 4px 16px rgba(33, 33, 33, 0.2);
+    animation: invit-respire 1.9s ease-in-out infinite;
+  }
+
+  .invit__suite svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  @keyframes invit-respire {
+    0%,
+    100% {
+      transform: translateY(-2px);
+    }
+    50% {
+      transform: translateY(2px);
+    }
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Le contenu entre en fondu
+   * ---------------------------------------------------------------- *
+   * La feuille s'ouvre d'abord, le contenu suit bloc par bloc : trente
+   * millisecondes entre deux, assez pour qu'on le sente, trop peu pour qu'on
+   * attende.
+   */
+  .invit__outils,
+  .invit__corps > *,
+  .invit__suite {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  .invit.is-open .invit__outils,
+  .invit.is-open .invit__corps > *,
+  .invit.is-open .invit__suite {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.24s ease var(--retard, 0s),
+      transform 0.34s var(--ease-out-expo) var(--retard, 0s);
+  }
+
+  .invit__outils {
+    --retard: 0.17s;
+  }
+  .invit__corps > *:nth-child(1) {
+    --retard: 0.08s;
+  }
+  .invit__corps > *:nth-child(2) {
+    --retard: 0.11s;
+  }
+  .invit__corps > *:nth-child(3) {
+    --retard: 0.14s;
+  }
+  .invit__corps > *:nth-child(4) {
+    --retard: 0.17s;
+  }
+  .invit__corps > *:nth-child(5) {
+    --retard: 0.2s;
+  }
+  .invit__suite {
+    --retard: 0.26s;
+  }
+
+  /* Dès qu'on descend, la flèche n'a plus rien à dire — et elle doit
+     l'emporter sur la règle d'apparition, qui vient juste au-dessus et pèse
+     autant. */
+  .invit.is-open.est-descendu .invit__suite {
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+
+  /* À la fermeture, le contenu s'efface vite : la feuille doit se refermer
+     sur du blanc, sinon on voit les lettres rentrer dans le bouton. */
+  .invit.se-ferme .invit__outils,
+  .invit.se-ferme .invit__corps > *,
+  .invit.se-ferme .invit__suite {
+    opacity: 0;
+    transform: none;
+    transition: opacity 0.09s ease;
+  }
+
   /* ---------------------------------------------------------------- *
    * Le bouton
    * ---------------------------------------------------------------- *
-   * Il ne se cache pas : plein, de la couleur de la marque, posé au milieu
-   * du bas de l'écran. Une invitation qu'on ne voit pas n'invite personne.
+   * Blanc, court, au milieu du bas de l'écran : il laisse voir la signature
+   * qui défile derrière lui, et ne couvre plus la page d'une barre pleine.
+   * Une invitation qu'on ne voit pas n'invite personne ; une invitation qui
+   * barre la page n'invite pas mieux.
    */
   .invit-bouton {
     position: fixed;
@@ -519,18 +687,18 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     z-index: 190;
     margin-inline: auto;
     width: max-content;
-    max-width: min(88vw, 21rem);
+    max-width: calc(100% - 28px);
     display: flex;
     align-items: center;
-    gap: 2px;
-    padding: 5px 6px 5px 5px;
+    padding: 0;
+    border: 1px solid var(--line);
     border-radius: 999px;
-    background: var(--accent);
-    color: var(--white);
-    box-shadow: 0 10px 28px rgba(33, 33, 33, 0.24);
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: 0 6px 22px rgba(33, 33, 33, 0.16);
     opacity: 0;
-    transform: translateY(14px);
-    transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+    transform: translateY(10px);
+    transition: opacity 0.18s ease, transform 0.4s var(--ease-out-expo);
   }
 
   .invit-bouton.is-open {
@@ -541,10 +709,11 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
   .invit-bouton__ouvrir {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 0.6rem;
     min-width: 0;
-    padding: 0;
+    padding: 6px 14px 6px 6px;
     border: 0;
+    border-radius: 999px;
     background: none;
     color: inherit;
     font: inherit;
@@ -554,49 +723,28 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
 
   .invit-bouton__vue {
     flex: 0 0 auto;
-    width: 38px;
-    height: 38px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     object-fit: cover;
   }
 
+  /* Le seul mot qui invite sur toute la page : il porte la graisse des titres
+     de la marque, pas celle d'un bouton ordinaire. */
   .invit-bouton__mot {
     min-width: 0;
+    font-size: var(--fs-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
     font-weight: var(--w-semi);
-    font-size: 0.875rem;
-    line-height: 1.22;
+    white-space: nowrap;
   }
 
   .invit-bouton__fleche {
     flex: 0 0 auto;
-    width: 16px;
-    height: 16px;
-    opacity: 0.85;
-  }
-
-  .invit-bouton__croix {
-    flex: 0 0 auto;
-    display: grid;
-    place-items: center;
-    padding: 9px;
-    border: 0;
-    border-radius: 50%;
-    background: none;
-    color: inherit;
-    opacity: 0.72;
-    cursor: pointer;
-    transition: opacity 0.25s ease, background-color 0.25s ease;
-  }
-
-  .invit-bouton__croix svg {
-    width: 17px;
-    height: 17px;
-  }
-
-  .invit-bouton__croix:hover,
-  .invit-bouton__croix:focus-visible {
-    opacity: 1;
-    background: rgba(255, 255, 255, 0.16);
+    width: 13px;
+    height: 13px;
+    color: var(--accent);
   }
 
   .invit:focus {
@@ -608,11 +756,24 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     outline-offset: 3px;
   }
 
+  /* Qui a demandé moins de mouvement n'a rien à voir s'étendre : la feuille
+     est là, et c'est tout. */
   @media (prefers-reduced-motion: reduce) {
     .invit,
     .invit__feuille,
     .invit-bouton {
       transition: none;
+    }
+
+    .invit__suite span {
+      animation: none;
+    }
+
+    .invit.is-open .invit__outils,
+    .invit.is-open .invit__corps > *,
+    .invit.is-open .invit__suite {
+      transition: opacity 0.2s ease;
+      transform: none;
     }
   }
 </style>
@@ -652,20 +813,47 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
   /* ------------------------------------------------------------------ *
    * L'ouverture, et la fermeture, depuis le bouton
    * ------------------------------------------------------------------ *
-   * La feuille se découvre depuis le rectangle du bouton, et s'y referme.
-   * On découpe plutôt qu'on n'agrandit : une feuille mise à l'échelle
-   * étirerait son texte et ses photographies, et l'on verrait les lettres
-   * grossir. Ici rien ne change de taille — c'est la fenêtre qui s'ouvre.
+   * Le bouton ne s'efface pas pour laisser place à une feuille : il s'étend
+   * jusqu'à la devenir, et elle se referme sur lui. Un seul objet blanc, dont
+   * on anime la place et la taille — jamais l'échelle, qui étirerait les
+   * lettres et les photographies.
+   *
+   * La feuille sait déjà où elle va : c'est la feuille de style qui le dit.
+   * On la laisse se placer, on note son rectangle, et c'est vers celui-là
+   * qu'on l'emmène depuis le bouton. Rien n'est écrit en dur, donc rien n'est
+   * à corriger le jour où l'écran change de taille.
    */
-  const decoupe = (feuille: HTMLElement, depuis: DOMRect | null) => {
-    const f = feuille.getBoundingClientRect();
-    if (!depuis || !f.width || !f.height) return 'inset(0 0 0 0 round 20px)';
-    const borne = (v: number, max: number) => Math.max(0, Math.min(max, v));
-    const haut = borne(depuis.top - f.top, f.height);
-    const bas = borne(f.bottom - depuis.bottom, f.height);
-    const gauche = borne(depuis.left - f.left, f.width);
-    const droite = borne(f.right - depuis.right, f.width);
-    return `inset(${haut}px ${droite}px ${bas}px ${gauche}px round 999px)`;
+  const DUREE = 340;
+
+  const poserFeuille = (feuille: HTMLElement, r: DOMRect) => {
+    feuille.style.top = r.top + 'px';
+    feuille.style.left = r.left + 'px';
+    feuille.style.width = r.width + 'px';
+    feuille.style.height = r.height + 'px';
+  };
+
+  const figerFeuille = (feuille: HTMLElement) => {
+    feuille.style.transition = 'none';
+    feuille.style.right = 'auto';
+    feuille.style.bottom = 'auto';
+    feuille.style.marginInline = '0';
+  };
+
+  /* Rendre sa place à la feuille demande une précaution : si l'on retire les
+     styles en ligne pendant que la transition court encore, « left: 12px »
+     redevient « left: 0 » avec des marges automatiques — et le navigateur
+     anime ce changement-là. La feuille sautait de six pixels sur le côté à la
+     fin de l'ouverture, puis y revenait lentement. On coupe donc la
+     transition avant de rendre la place, et on la rebranche après. */
+  const rendrePlace = (feuille: HTMLElement) => {
+    feuille.style.transition = 'none';
+    for (const prop of [
+      'top', 'left', 'right', 'bottom', 'width', 'height', 'margin-inline', 'border-radius',
+    ]) {
+      feuille.style.removeProperty(prop);
+    }
+    void feuille.offsetHeight;
+    feuille.style.removeProperty('transition');
   };
 
   const fermer = () => {
@@ -674,22 +862,49 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     ouvert = null;
     const feuille = el.querySelector<HTMLElement>('[data-invit-feuille]');
     document.body.classList.remove('is-locked', 'invit-ouvert');
+    document.documentElement.style.removeProperty('--barre');
     rendre?.focus?.();
     rendre = null;
 
     /* Le bouton revient d'abord, pour que la feuille ait où se refermer. */
     montrerBouton();
-    const cible = bouton?.getBoundingClientRect() ?? null;
-    if (feuille && doux() && cible) {
-      feuille.style.clipPath = decoupe(feuille, cible);
+
+    if (!feuille || !doux()) {
+      el.classList.remove('is-open');
+      window.setTimeout(() => el.remove(), 320);
+      return;
     }
-    el.classList.remove('is-open');
-    window.setTimeout(() => el.remove(), 540);
+
+    /* Le contenu s'efface d'abord, et seulement ensuite la feuille se referme
+       sur le bouton : une feuille qui rentre avec son texte dedans donne une
+       image qu'aucun écran ne rend bien. */
+    el.classList.add('se-ferme');
+    const arrivee = bouton?.getBoundingClientRect() ?? null;
+
+    window.setTimeout(() => {
+      if (arrivee) {
+        const ici = feuille.getBoundingClientRect();
+        el.classList.add('en-mouvement');
+        figerFeuille(feuille);
+        poserFeuille(feuille, ici);
+        void feuille.offsetHeight;
+        feuille.style.transition = '';
+        feuille.style.borderRadius = '999px';
+        poserFeuille(feuille, arrivee);
+      }
+      el.classList.remove('is-open');
+    }, 80);
+
+    window.setTimeout(() => el.remove(), 80 + DUREE);
   };
 
   /* ------------------------------------------------------------------ *
    * Le bouton
-   * ------------------------------------------------------------------ */
+   * ------------------------------------------------------------------ *
+   * Il est recopié dans le corps de la page à chaque visite, sur chaque
+   * page, et c'est par lui qu'on ouvre le voyage. Il n'a pas de croix : il
+   * est le seul chemin vers l'invitation.
+   */
   const ranger = () => {
     if (!bouton) return;
     const el = bouton;
@@ -701,17 +916,12 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
   const montrerBouton = () => {
     if (bouton || ouvert) return;
     const modele = document.querySelector<HTMLTemplateElement>('template[data-invitation]');
-    const gabarit = modele?.content.querySelector('[data-invit-bulle]');
+    const gabarit = modele?.content.querySelector('[data-invit-bouton]');
     if (!gabarit) return;
     const el = gabarit.cloneNode(true) as HTMLElement;
     document.body.appendChild(el);
     bouton = el;
     el.querySelector('[data-invit-rouvrir]')?.addEventListener('click', () => ouvrir(true));
-    /* Sa croix le range pour la page qu'on est en train de lire, et rien de
-       plus : le bouton est le seul chemin vers le voyage, et un chemin qui
-       se referme pour toute la visite sur un geste de trop n'en est pas un.
-       Il revient donc à la page suivante. */
-    el.querySelector('[data-invit-bulle-fermer]')?.addEventListener('click', ranger);
     requestAnimationFrame(() => el.classList.add('is-open'));
   };
 
@@ -1054,16 +1264,23 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
       return;
     }
 
-    /* D'où la feuille s'ouvre : le bouton s'il est là. Sinon elle s'ouvre
-       d'elle-même, sans découpe — on ne feint pas un geste qui n'a pas eu
-       lieu. */
-    const depuis = bouton?.getBoundingClientRect() ?? null;
+    /* On verrouille d'abord, on mesure ensuite : verrouiller le corps fait
+       disparaître la barre de défilement, l'écran s'élargit, et un rectangle
+       pris avant ne vaut plus rien après. On rend d'ailleurs cette largeur en
+       marge, pour que la page ne glisse pas non plus. */
+    const barre = window.innerWidth - document.documentElement.clientWidth;
+    document.documentElement.style.setProperty('--barre', barre + 'px');
 
     const panneau = modele.content.querySelector('.invit')!.cloneNode(true) as HTMLElement;
     rendre = document.activeElement as HTMLElement;
     document.body.appendChild(panneau);
     document.body.classList.add('is-locked', 'invit-ouvert');
     ouvert = panneau;
+
+    /* D'où la feuille s'ouvre : le bouton s'il est là. Sinon elle s'ouvre
+       d'elle-même, sans mouvement — on ne feint pas un geste qui n'a pas eu
+       lieu. */
+    const depuis = bouton?.getBoundingClientRect() ?? null;
 
     /* Le flou se pose ici, à la main, et non dans la feuille de style : le
        minificateur n'y garde que la version préfixée « -webkit- », que les
@@ -1079,23 +1296,46 @@ const lienPartage = new URL(`/?invitation=${INVITATION.code}`, SITE.url).href;
     brancher(panneau, modele);
 
     const feuille = panneau.querySelector<HTMLElement>('[data-invit-feuille]');
-    if (feuille && doux() && depuis) {
-      /* Le départ est posé sans transition, puis relâché à l'image suivante :
-         sans ce temps d'arrêt, le navigateur ne voit qu'un seul état et il
-         n'y a rien à animer. */
-      feuille.style.transition = 'none';
-      feuille.style.clipPath = decoupe(feuille, depuis);
+    const anime = !!feuille && doux() && !!depuis;
+    if (feuille && anime) {
+      /* La feuille se place une fois selon la feuille de style : c'est son
+         rectangle d'arrivée. Puis on la ramène sur le bouton, sans
+         transition, et on relâche à l'image suivante — sans ce temps
+         d'arrêt, le navigateur ne voit qu'un seul état et il n'y a rien à
+         animer. */
+      const cible = feuille.getBoundingClientRect();
+      panneau.classList.add('en-mouvement');
+      figerFeuille(feuille);
+      feuille.style.borderRadius = '999px';
+      poserFeuille(feuille, depuis!);
       void feuille.offsetHeight;
       feuille.style.transition = '';
+
+      requestAnimationFrame(() => {
+        feuille.style.borderRadius = 'var(--r-feuille) var(--r-feuille) 0 0';
+        poserFeuille(feuille, cible);
+      });
+
+      /* Une fois arrivée, on lui rend sa place : elle redevient une feuille
+         que la feuille de style gouverne, et non un rectangle figé en
+         pixels. */
+      window.setTimeout(() => {
+        rendrePlace(feuille);
+        panneau.classList.remove('en-mouvement');
+      }, DUREE);
     }
 
     /* Le bouton s'efface le temps de la lecture : c'est lui qu'on vient
        d'ouvrir, il n'a plus à être là. */
     ranger();
 
+    /* La flèche n'a plus rien à dire dès qu'on descend. */
+    feuille?.addEventListener('scroll', () => {
+      panneau.classList.toggle('est-descendu', feuille.scrollTop > 24);
+    });
+
     requestAnimationFrame(() => {
       panneau.classList.add('is-open');
-      if (feuille) feuille.style.clipPath = 'inset(0 0 0 0 round 20px)';
       /* Le panneau lui-même, et non le premier bouton : celui-ci est le
          partage, et lui donner l'anneau de focus revient à proposer de
          partir avant d'avoir lu. Le lecteur d'écran annonce alors le

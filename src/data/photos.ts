@@ -30,6 +30,7 @@ import varietes03 from '../assets/photos/catimor-bourbon-jaune-pacamara-03.jpg';
 import multisensoriel01 from '../assets/photos/la-multisensorialite-du-cafe-01.jpg';
 import multisensoriel02 from '../assets/photos/la-multisensorialite-du-cafe-02.jpg';
 import multisensoriel03 from '../assets/photos/la-multisensorialite-du-cafe-03.jpg';
+import serviceFiltreMarche from '../assets/photos/service-filtre-au-marche.jpg';
 
 export type Photo = {
   src: ImageMetadata;
@@ -320,6 +321,17 @@ export const photos = {
       zh: '品鉴工作坊：参与者围在两张高桌旁，主持人正用手冲壶向杯测碗中注水',
     },
     position: '50% 58%',
+  },
+  'service-filtre-au-marche': {
+    src: serviceFiltreMarche,
+    alt: {
+      fr: 'Sous une tente de marché, un torréfacteur en veste brodée verse l’eau d’une bouilloire à col de cygne sur un filtre, au-dessus de deux sachets de café',
+      en: 'Under a market canopy, a roaster in an embroidered jacket pours water from a gooseneck kettle over a filter, above two bags of coffee',
+      zh: '集市帐篷下，一位身穿绣花外套的烘焙师正用鹅颈壶向滤杯注水，前方放着两袋咖啡豆',
+    },
+    /* Prise en hauteur : le sujet — le visage, la bouilloire, le filtre —
+       occupe le tiers haut, et c'est lui qu'un cadre carré doit garder. */
+    position: '50% 32%',
   },
 } satisfies Record<string, Photo>;
 

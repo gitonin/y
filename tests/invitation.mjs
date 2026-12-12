@@ -281,6 +281,26 @@ try {
         await page.evaluate(() => document.querySelectorAll('.invit__photo').length),
         2
       );
+      /* La seconde est prise en hauteur : au format paysage, elle perdrait le
+         visage et le filtre, c'est-à-dire tout son sujet. */
+      check(
+        'la seconde garde son cadre carré',
+        await page.evaluate(() => {
+          const p = document.querySelectorAll('.invit__photo')[1].getBoundingClientRect();
+          return Math.abs(p.width / p.height - 1) < 0.03;
+        })
+      );
+      /* Les deux titres pèsent autant : celui qui ouvre le voyage et celui
+         qui invite à la dégustation. */
+      check(
+        'les deux titres ont le même corps',
+        await page.evaluate(() => {
+          const t = [...document.querySelectorAll('.invit__titre')].filter(
+            (x) => x.offsetParent !== null
+          );
+          return t.length === 2 && getComputedStyle(t[0]).fontSize === getComputedStyle(t[1]).fontSize;
+        })
+      );
       /* Une photographie qui sort à deux mille pixels de haut pousse tout le
          propos hors de portée : la hauteur se règle sur le rapport d'image,
          et non sur l'attribut que pose Astro. */
@@ -313,6 +333,15 @@ try {
       await page.waitForTimeout(300);
       const f1 = await feuille();
       check(`on descend vraiment (${f1.haut})`, f1.haut > 100);
+      /* La barre des deux ronds est pleine : le texte qui passe dessous
+         s'arrête au bord au lieu de s'y dissoudre dans un dégradé. */
+      check(
+        'la coupure est nette sous les deux ronds',
+        await page.evaluate(() => {
+          const f = getComputedStyle(document.querySelector('.invit__outils'));
+          return f.backgroundImage === 'none' && /rgb\(/.test(f.backgroundColor);
+        })
+      );
       check(
         'partage et sortie restent en haut de la feuille',
         await page.evaluate(() => {
@@ -334,6 +363,25 @@ try {
           const c = document.querySelector('.invit__champ').getBoundingClientRect();
           return c.top > f.top && c.bottom < f.bottom + 1;
         })
+      );
+
+      /* La flèche dit qu'il y a la suite, et s'efface dès qu'on descend. */
+      check(
+        'une flèche annonce la suite, et s’efface quand on descend',
+        await page.evaluate(() => Number(getComputedStyle(document.querySelector('.invit__suite')).opacity)),
+        0
+      );
+      await page.evaluate(() => {
+        const f = document.querySelector('[data-invit-feuille]');
+        f.scrollTop = 0;
+      });
+      /* Elle revient avec le retard qu'elle a à l'ouverture : un quart de
+         seconde de fondu, précédé d'un quart de seconde d'attente. */
+      await page.waitForTimeout(900);
+      check(
+        'et elle revient quand on remonte',
+        await page.evaluate(() => Number(getComputedStyle(document.querySelector('.invit__suite')).opacity)),
+        1
       );
 
       /* Le lien qu'on partage ouvre le voyage chez celui qui le reçoit, et
@@ -521,20 +569,18 @@ try {
         await page.evaluate(() => !!document.querySelector('.invit-bouton.is-open'))
       );
 
-      /* Sa croix le range le temps de lire la page — pas davantage. Le bouton
-         est le seul chemin vers le voyage : un chemin qui se referme pour
-         toute la visite sur un geste de trop n'en est pas un. */
-      await page.evaluate(() => document.querySelector('[data-invit-bulle-fermer]').click());
-      await page.waitForTimeout(700);
+      /* Il n'a pas de croix, et c'est voulu : il est le seul chemin vers le
+         voyage, et un chemin qui se referme sur un geste de trop n'en est pas
+         un. Rien, dans le bouton, ne doit le faire disparaître. */
       check(
-        'sa croix le range pour la page',
-        await page.evaluate(() => !!document.querySelector('.invit-bouton')),
-        false
+        'rien dans le bouton ne le fait disparaître',
+        await page.evaluate(() => document.querySelectorAll('.invit-bouton button').length),
+        1
       );
       await page.goto(`${base}/fr/origine/`, { waitUntil: 'networkidle' });
       await attendreBouton(page);
       check(
-        'et il revient à la page suivante',
+        'et il est encore là à la page suivante',
         await page.evaluate(() => !!document.querySelector('.invit-bouton.is-open'))
       );
       check(`aucune erreur (${bruit.length})`, bruit.length, 0);
