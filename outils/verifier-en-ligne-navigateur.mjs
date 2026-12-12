@@ -90,7 +90,7 @@ try {
   }));
   check('il dit où il mène',
     await pg.evaluate(() => document.querySelector('.invit-bouton__mot').textContent.trim()),
-    'Suivez notre voyage au Yunnan');
+    'Suivez le voyage');
 
   titre('On navigue en cliquant : le bouton suit');
   const suivre = async (nom, sel, attendu) => {
